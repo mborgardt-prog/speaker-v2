@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TransducerLab v2.3 — Synchronized VACS Contour &amp; Polar, LEM+BEM, Blueprint &amp; STL/DXF</title>
+<title>TransducerLab — Electro-Mechano-Acoustic & 3D Polar Suite</title>
+<!-- Plotly.js CDN for interactive 3D Polar Directivity surface plots -->
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
   :root {
     --bg: #0d1117;
@@ -16,7 +18,7 @@
     --accent2: #f59e0b;
     --green: #22c55e;
     --red: #ef4444;
-    --yellow: #facc15;
+    --yellow: #eab308;
     --blue: #3b82f6;
     --purple: #a855f7;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -50,7 +52,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
   }
   .brand h1 {
     font-size: 16px;
@@ -58,22 +59,12 @@
     letter-spacing: 0.4px;
     color: var(--text);
   }
-  .brand span.ver {
-    font-size: 11px;
-    background: rgba(34,197,94,0.18);
-    color: var(--green);
-    border: 1px solid rgba(34,197,94,0.45);
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-family: var(--mono);
-  }
   .brand span.tag {
     font-size: 11px;
     background: rgba(56,189,248,0.14);
     color: var(--accent);
     border: 1px solid rgba(56,189,248,0.35);
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;
   }
@@ -130,7 +121,7 @@
   main {
     flex: 1;
     padding: 14px 16px;
-    max-width: 1680px;
+    max-width: 1720px;
     width: 100%;
     margin: 0 auto;
   }
@@ -168,7 +159,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .card h3 {
     font-size: 12px;
@@ -210,6 +201,10 @@
     font-size: 12px;
     font-family: var(--mono);
     width: 100%;
+  }
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
   }
   input:focus, select:focus, textarea:focus {
     outline: none;
@@ -280,49 +275,41 @@
     margin-bottom: 8px;
   }
   .sub-toolbar {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    padding: 7px 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 6px;
-    margin-bottom: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
-  .sub-toolbar label {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--muted);
-    font-family: var(--mono);
-  }
-  .sub-toolbar input[type="number"] {
-    width: 68px;
-    padding: 3px 6px;
-    font-size: 11px;
-  }
-  .sub-toolbar select {
-    width: auto;
-    padding: 3px 6px;
-    font-size: 11px;
-  }
+  .sub-toolbar.show { display: flex; }
   .pill-bar { display: flex; flex-wrap: wrap; gap: 4px; }
   .pill {
     background: var(--bg);
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.15s;
   }
+  .pill:hover { color: var(--text); border-color: #4b5563; }
   .pill.active {
     background: rgba(56,189,248,0.16);
     color: var(--accent);
     border-color: var(--accent);
+  }
+  .pill.pill-3d.active {
+    background: rgba(245,158,11,0.18);
+    color: var(--accent2);
+    border-color: var(--accent2);
   }
   .readout-bar {
     display: flex;
@@ -336,6 +323,90 @@
     color: var(--muted);
   }
   .readout-bar b { color: var(--text); }
+
+  /* 3D Polar Directivity Grid & Inspector */
+  #polar3dContainer {
+    display: none;
+    background: #090d12;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  #polar3dContainer.show { display: block; }
+  .polar3d-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1380px) {
+    .polar3d-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 780px) {
+    .polar3d-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .polar3d-grid { grid-template-columns: 1fr; }
+  }
+  .polar3d-card {
+    background: #0d131c;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .polar3d-card-hdr {
+    padding: 6px 8px;
+    border-bottom: 1px solid #1f2937;
+    text-align: center;
+    background: rgba(22, 27, 34, 0.9);
+  }
+  .polar3d-card-hdr .f-title {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .polar3d-card-hdr .f-sub {
+    font-size: 10px;
+    color: var(--accent);
+    margin-top: 1px;
+  }
+  .polar3d-plot {
+    width: 100%;
+    height: 265px;
+  }
+  .polar3d-single-wrap {
+    width: 100%;
+    height: 460px;
+    background: #0d131c;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .colorbar-legend {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #0d131c;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .colorbar-grad {
+    flex: 1;
+    min-width: 220px;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 22%, #22c55e 45%, #eab308 68%, #f97316 85%, #ef4444 100%);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
@@ -374,13 +445,13 @@
   .badge-warn { background: rgba(245,158,11,0.18); color: var(--accent2); }
   .badge-err { background: rgba(239,68,68,0.18); color: var(--red); }
   .chk-row {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 12px;
     color: var(--text);
     cursor: pointer;
-    margin: 4px 0;
+    margin: 2px 0;
   }
   .toast {
     position: fixed;
@@ -417,6 +488,18 @@
     display: inline-block;
     margin-right: 6px;
   }
+  .freq-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .freq-chip input {
+    width: 68px;
+    padding: 3px 5px;
+    font-size: 11px;
+  }
 </style>
 </head>
 <body>
@@ -424,8 +507,7 @@
 <header>
   <div class="brand">
     <h1>TransducerLab</h1>
-    <span class="ver">v2.3 • DEC 1</span>
-    <span class="tag">Synced B-G-Y-R Directivity • LEM + BEM • Blueprint • STL/DXF</span>
+    <span class="tag">LEM + BEM • VACS 3D Polar • STL/DXF</span>
   </div>
   <div class="top-controls">
     <div style="display:flex;align-items:center;gap:6px;">
@@ -445,7 +527,7 @@
 
 <nav class="tabs" id="mainTabs">
   <button class="active" data-tab="sim">Designer &amp; VACS Visualizer</button>
-  <button data-tab="cad">3D Wireframe, Blueprint, STL &amp; Cut Sheet</button>
+  <button data-tab="cad">3D Wireframe, STL Throat &amp; Cut Sheet</button>
   <button data-tab="matcher">Reverse Box-to-Driver</button>
   <button data-tab="db">Driver Database (CSV)</button>
 </nav>
@@ -462,10 +544,10 @@
             <label>Alignment Topology</label>
             <select id="encType">
               <option value="sealed">Sealed (Acoustic Suspension)</option>
-              <option value="vented">Vented / Bass Reflex (Round or Slot)</option>
+              <option value="vented" selected>Vented / Bass Reflex (Round or Slot)</option>
               <option value="bp4">4th-Order Bandpass (Sealed Rear / Vented Front)</option>
               <option value="bp6">6th-Order Dual-Vented Bandpass</option>
-              <option value="flh" selected>Front-Loaded Horn (FLH — 48-Seg ABCD T-Matrix)</option>
+              <option value="flh">Front-Loaded Horn (FLH — 48-Seg ABCD T-Matrix)</option>
               <option value="blh">Back-Loaded Horn (BLH — Coherent Front + Horn)</option>
             </select>
           </div>
@@ -547,7 +629,7 @@
           </div>
 
           <!-- Horn Params (FLH / BLH) -->
-          <div id="hornParamsPanel">
+          <div id="hornParamsPanel" style="display:none;">
             <h3>Hornresp / AKABAK 48-Seg T-Matrix</h3>
             <div class="form-row">
               <div class="field">
@@ -598,7 +680,7 @@
           </div>
 
           <h3>BEM Baffle Diffraction &amp; Directivity</h3>
-          <label class="chk-row">
+          <label class="chk-row" style="margin-bottom:6px;">
             <input type="checkbox" id="chkBem" checked>
             Enable 2D Axisymmetric BEM Baffle Step &amp; Off-Axis Model
           </label>
@@ -667,53 +749,128 @@
         <div class="card">
           <div class="plot-toolbar">
             <div class="pill-bar" id="plotModeBar">
-              <button class="pill" data-mode="spl">SPL (dB)</button>
+              <button class="pill active" data-mode="spl">SPL (dB)</button>
               <button class="pill" data-mode="phase">Phase &amp; Group Delay</button>
               <button class="pill" data-mode="excursion">Excursion vs Xmax</button>
               <button class="pill" data-mode="impedance">Impedance |Z|</button>
               <button class="pill" data-mode="velocity">Air Velocity</button>
-              <button class="pill" data-mode="flare">Horn Blueprint</button>
-              <button class="pill active" data-mode="both">Contour + Polar (Synced)</button>
-              <button class="pill" data-mode="contour">2D Contour</button>
-              <button class="pill" data-mode="polar">Polar Directivity</button>
+              <button class="pill" data-mode="flare">Horn Flare</button>
+              <button class="pill" data-mode="contour">2D Directivity Contour</button>
+              <button class="pill" data-mode="polar">2D Polar Directivity</button>
+              <button class="pill pill-3d" data-mode="polar3d">3D Polar Directivity</button>
             </div>
           </div>
 
-          <!-- Synchronized Frequency Color Controls (Blue=Low, Green=Mid-Low, Yellow=Mid-High, Red=High) -->
-          <div id="polarControls" class="sub-toolbar">
-            <span style="color:var(--accent);font-weight:700;">SYNCED FREQ BANDS (Hz):</span>
-            <label title="Lowest Frequency (Blue)"><span class="color-dot" style="background:#3b82f6;margin:0;"></span>Low <input type="number" id="polF1" value="250" min="20" max="18000"></label>
-            <label title="Mid-Low Frequency (Green)"><span class="color-dot" style="background:#22c55e;margin:0;"></span>Mid-L <input type="number" id="polF2" value="1000" min="20" max="18000"></label>
-            <label title="Mid-High Frequency (Yellow)"><span class="color-dot" style="background:#facc15;margin:0;"></span>Mid-H <input type="number" id="polF3" value="3000" min="20" max="18000"></label>
-            <label title="Highest Frequency (Red)"><span class="color-dot" style="background:#ef4444;margin:0;"></span>High <input type="number" id="polF4" value="8000" min="20" max="18000"></label>
+          <!-- Sub-toolbar for 2D Directivity Contour Isobars -->
+          <div id="contourToolbar" class="sub-toolbar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="color:var(--muted);font-weight:600;">ISOBAR LINES:</span>
+              <label class="chk-row"><input type="checkbox" id="iso3" checked> -3 dB</label>
+              <label class="chk-row"><input type="checkbox" id="iso6" checked> -6 dB</label>
+              <label class="chk-row"><input type="checkbox" id="iso12" checked> -12 dB</label>
+            </div>
+            <span style="color:var(--muted);font-family:var(--mono);font-size:11px;">Blue (-24 dB) → Green → Yellow → Red (0 dB)</span>
           </div>
 
-          <div id="contourControls" class="sub-toolbar">
-            <span style="color:var(--accent);font-weight:700;">CONTOUR PALETTE:</span>
-            <select id="contourColorMode">
-              <option value="freq_sync" selected>Frequency-Synced (Blue → Green → Yellow → Red)</option>
-              <option value="db_thermal">Classic dB Thermal (-24 dB Blue → 0 dB Red)</option>
-            </select>
-            <span style="color:var(--muted);">|</span>
-            <span style="color:var(--accent);font-weight:700;">ISOBARS:</span>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso3" checked> -3 dB</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso6" checked> -6 dB</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso12" checked> -12 dB</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkFreqLines" checked> Polar Freq Markers</label>
+          <!-- Sub-toolbar for 2D Polar Directivity Frequencies -->
+          <div id="polar2dToolbar" class="sub-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="freq-chip"><span class="color-dot" style="background:#3b82f6;margin:0;"></span>Low: <input type="number" id="pFreq0" value="250" min="20" max="20000" step="50"> Hz</span>
+              <span class="freq-chip"><span class="color-dot" style="background:#22c55e;margin:0;"></span>Mid-Lo: <input type="number" id="pFreq1" value="1000" min="20" max="20000" step="100"> Hz</span>
+              <span class="freq-chip"><span class="color-dot" style="background:#eab308;margin:0;"></span>Mid-Hi: <input type="number" id="pFreq2" value="3000" min="20" max="20000" step="100"> Hz</span>
+              <span class="freq-chip"><span class="color-dot" style="background:#ef4444;margin:0;"></span>High: <input type="number" id="pFreq3" value="8000" min="20" max="20000" step="500"> Hz</span>
+            </div>
+            <button class="btn btn-sm btn-amber" id="btnJump3DPolar">Open 3D Polar View →</button>
           </div>
 
-          <div id="blueprintQuickBar" class="sub-toolbar" style="display:none;justify-content:space-between;">
-            <span style="color:var(--accent);font-weight:700;">DIMENSIONED 2D HORN FLARE BLUEPRINT</span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm btn-primary" id="btnExportBP_Vacs">Save Blueprint (.PNG)</button>
-              <button class="btn btn-sm" id="btnPrintBP_Vacs">Print Blueprint</button>
+          <!-- Sub-toolbar for 3D Polar Directivity (Plotly.js) -->
+          <div id="polar3dToolbar" class="sub-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="seg-group" id="polar3dModeToggle">
+                <button data-p3mode="breakdown" class="active">5-Frequency Beaming Breakdown</button>
+                <button data-p3mode="inspector">Single-Frequency 3D Inspector</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span style="color:var(--muted);font-size:11px;">Range:</span>
+                <select id="polar3dDR" style="width:82px;padding:4px 6px;">
+                  <option value="24">24 dB</option>
+                  <option value="30" selected>30 dB</option>
+                  <option value="40">40 dB</option>
+                </select>
+              </div>
+              <label class="chk-row">
+                <input type="checkbox" id="polar3dWire" checked> Reference Sphere
+              </label>
+            </div>
+            <div id="polar3dSliderWrap" style="display:none;align-items:center;gap:10px;flex:1;min-width:240px;max-width:440px;">
+              <span style="color:var(--muted);font-size:11px;white-space:nowrap;">Freq:</span>
+              <input type="range" id="polar3dFreqSlider" min="2" max="4.30103" step="0.01" value="3.69897" style="flex:1;">
+              <span id="polar3dFreqReadout" style="font-family:var(--mono);font-weight:700;color:var(--accent);min-width:74px;text-align:right;">5.0 kHz</span>
             </div>
           </div>
 
-          <div class="canvas-wrap">
-            <canvas id="vacsCanvas" height="470"></canvas>
+          <!-- 2D VACS Canvas Container -->
+          <div class="canvas-wrap" id="vacsCanvasWrap">
+            <canvas id="vacsCanvas" height="440"></canvas>
             <div class="readout-bar" id="vacsReadout">
-              Move cursor over plot for live frequency / angle / dB readout.
+              Move cursor over plot for live frequency / magnitude readout.
+            </div>
+          </div>
+
+          <!-- 3D Polar Directivity Plotly Container -->
+          <div id="polar3dContainer">
+            <!-- 5-Frequency Breakdown Grid -->
+            <div id="polar3dGridWrap">
+              <div class="polar3d-grid">
+                <div class="polar3d-card">
+                  <div class="polar3d-card-hdr">
+                    <div class="f-title">f₁ = 100 Hz</div>
+                    <div class="f-sub">Omnidirectional</div>
+                  </div>
+                  <div id="p3d_0" class="polar3d-plot"></div>
+                </div>
+                <div class="polar3d-card">
+                  <div class="polar3d-card-hdr">
+                    <div class="f-title">f₂ = 1 kHz</div>
+                    <div class="f-sub">Slightly Directional</div>
+                  </div>
+                  <div id="p3d_1" class="polar3d-plot"></div>
+                </div>
+                <div class="polar3d-card">
+                  <div class="polar3d-card-hdr">
+                    <div class="f-title">f₃ = 5 kHz</div>
+                    <div class="f-sub">Moderate Beaming</div>
+                  </div>
+                  <div id="p3d_2" class="polar3d-plot"></div>
+                </div>
+                <div class="polar3d-card">
+                  <div class="polar3d-card-hdr">
+                    <div class="f-title">f₄ = 10 kHz</div>
+                    <div class="f-sub">Narrow Beaming</div>
+                  </div>
+                  <div id="p3d_3" class="polar3d-plot"></div>
+                </div>
+                <div class="polar3d-card">
+                  <div class="polar3d-card-hdr">
+                    <div class="f-title">f₅ = 20 kHz</div>
+                    <div class="f-sub">Sharp Beaming &amp; Lobes</div>
+                  </div>
+                  <div id="p3d_4" class="polar3d-plot"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single-Frequency Inspector -->
+            <div id="polar3dInspectorWrap" style="display:none;">
+              <div id="p3d_single" class="polar3d-single-wrap"></div>
+            </div>
+
+            <!-- Shared Directivity Colorbar Legend -->
+            <div class="colorbar-legend">
+              <span id="p3dColorMin" style="color:#60a5fa;">-30 dB (Nulls / Off-Axis)</span>
+              <div class="colorbar-grad"></div>
+              <span style="color:#f87171;">0 dB (Main Lobe Peak)</span>
+              <span id="p3dPhysicsMeta" style="color:var(--muted);">Effective Radiator Ø: —</span>
             </div>
           </div>
         </div>
@@ -721,7 +878,7 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 2: 3D WIREFRAME, BLUEPRINT, STL THROAT & CUT SHEET ==================== -->
+  <!-- ==================== TAB 2: 3D WIREFRAME, STL THROAT & CUT SHEET ==================== -->
   <section id="tab-cad" class="tab-pane">
     <div class="grid-cad">
       <div>
@@ -730,7 +887,6 @@
             <div class="pill-bar" id="viewModeBar">
               <button class="pill active" data-vmode="wireframe">Cabinet Wireframe</button>
               <button class="pill" data-vmode="stl">STL Throat Solid (Shaded)</button>
-              <button class="pill" data-vmode="blueprint">2D Horn Blueprint</button>
             </div>
             <div class="pill-bar" id="camPresetBar">
               <button class="pill active" data-cam="iso">Iso</button>
@@ -740,7 +896,7 @@
             </div>
           </div>
           <div class="canvas-wrap">
-            <canvas id="cadCanvas" height="460"></canvas>
+            <canvas id="cadCanvas" height="440"></canvas>
             <div class="readout-bar" id="cadReadout">
               Drag to orbit • Scroll to zoom • Driver &amp; horn geometry synced to active alignment
             </div>
@@ -752,9 +908,7 @@
           <h2>
             <span>Fabrication Cut Sheet &amp; Horn Flare Stations</span>
             <span class="btn-row" style="margin:0;">
-              <button class="btn btn-sm" id="btnExportBP_Cad">Blueprint (.PNG)</button>
-              <button class="btn btn-sm" id="btnPrintBP_Cad">Print Blueprint</button>
-              <button class="btn btn-sm" id="btnExportCutCSV">Cut Sheet (.csv)</button>
+              <button class="btn btn-sm" id="btnExportCutCSV">Export Cut Sheet (.csv)</button>
               <button class="btn btn-sm btn-primary" id="btnExportDXF">Export 2D DXF (.dxf)</button>
             </span>
           </h2>
@@ -929,21 +1083,25 @@
 (() => {
   'use strict';
 
-  const RHO0 = 1.2041;
-  const C0 = 343.2;
+  // ==================== CONSTANTS & UNIT CONVERSIONS (CANONICAL SI) ====================
+  const RHO0 = 1.2041;    // kg/m^3 at 20C
+  const C0 = 343.2;       // m/s
   const L_PER_FT3 = 28.316846592;
   const MM_PER_IN = 25.4;
   const CM2_PER_IN2 = 6.4516;
 
-  // UNIFIED FREQUENCY-TO-COLOR SPECTRUM (Low -> High):
-  // Blue (Lowest) -> Green (Mid-Low) -> Yellow (Mid-High) -> Red (Highest)
-  const BAND_COLORS = [
-    { name: 'Blue',   hex: '#3b82f6', rgb: [59, 130, 246] },  // F1: Lowest
-    { name: 'Green',  hex: '#22c55e', rgb: [34, 197, 94]  },  // F2: Mid-Low
-    { name: 'Yellow', hex: '#facc15', rgb: [250, 204, 21] },  // F3: Mid-High
-    { name: 'Red',    hex: '#ef4444', rgb: [239, 68, 68]  }   // F4: Highest
+  // Shared Blue -> Green -> Yellow -> Red Color Palette
+  const POLAR_2D_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ef4444'];
+  const PLOTLY_COLORSCALE = [
+    [0.00, '#1d4ed8'],
+    [0.22, '#06b6d4'],
+    [0.45, '#22c55e'],
+    [0.68, '#eab308'],
+    [0.85, '#f97316'],
+    [1.00, '#ef4444']
   ];
 
+  // ==================== DEFAULT DRIVER DATABASE (SI) ====================
   const DEFAULT_DRIVERS = [
     { brand:"Image Dynamics", model:"IDMAX 12 D2 (Series 4Ω)", size_mm:305, fs:24.9, re:3.6, qms:3.42, qes:0.39, qts:0.35, vas_l:74.5, sd_cm2:485, xmax_mm:24.4, bl:19.4, le_mh:2.1, pe:1000 },
     { brand:"Dayton Audio", model:"RSS315HO-4 (12\")", size_mm:305, fs:27.9, re:3.3, qms:3.61, qes:0.44, qts:0.39, vas_l:41.5, sd_cm2:483, xmax_mm:12.3, bl:16.9, le_mh:1.35, pe:700 },
@@ -955,14 +1113,16 @@
     { brand:"Peerless", model:"XXLS-P830845 (12\")", size_mm:305, fs:23.5, re:5.8, qms:7.6, qes:0.34, qts:0.33, vas_l:110.0, sd_cm2:466, xmax_mm:12.5, bl:16.8, le_mh:2.9, pe:350 }
   ];
 
+  // ==================== APPLICATION STATE (ALL SI) ====================
   const state = {
     unit: 'metric',
     prec: 1,
     drivers: JSON.parse(JSON.stringify(DEFAULT_DRIVERS)),
-    driverIdx: 2,
-    encType: 'flh',
+    driverIdx: 2, // B&C 18TBW100 default
+    encType: 'vented',
     power: 100,
     solidAngle: 2,
+    // Box params (SI)
     vb_l: 85,
     fb: 34,
     portType: 'round',
@@ -974,6 +1134,7 @@
     ff: 68,
     ql: 7,
     rg: 0.2,
+    // Horn params (SI)
     hornFlare: 'hypex',
     hypexT: 0.7,
     s1_cm2: 420,
@@ -982,22 +1143,29 @@
     hornW_mm: 480,
     vrc_l: 45,
     vtc_l: 2.5,
+    // BEM
     bemEnabled: true,
     bafW_mm: 520,
     bafH_mm: 680,
     angleDeg: 0,
-    plotMode: 'both', // Default to synchronized Contour + Polar view
+    // VACS
+    plotMode: 'spl',
     smoothOct: 12,
     traceMath: 'overlay',
     normalize: false,
     refCurve: null,
     snapshots: [],
-    polarFreqs: [250, 1000, 3000, 8000],
-    contourColorMode: 'freq_sync',
+    // 2D Contour & Polar state
     iso3: true,
     iso6: true,
     iso12: true,
-    freqLines: true,
+    polarFreqs: [250, 1000, 3000, 8000],
+    // 3D Polar Directivity (Plotly) state
+    polar3dMode: 'breakdown', // 'breakdown' | 'inspector'
+    polar3dDR: 30,
+    polar3dWire: true,
+    polar3dFreq: 5000,
+    // CAD & STL (SI)
     viewMode: 'wireframe',
     camYaw: -0.62,
     camPitch: 0.36,
@@ -1015,51 +1183,7 @@
     stlFlangeThk_mm: 8
   };
 
-  // Interpolate exact RGB for any frequency f (Hz) anchored to the 4 Polar frequencies:
-  // F1 -> Blue, F2 -> Green, F3 -> Yellow, F4 -> Red
-  function freqToBaseRGB(f) {
-    const anchors = state.polarFreqs
-      .map((freq, idx) => ({ f: Math.max(15, freq), rgb: BAND_COLORS[idx].rgb }))
-      .sort((a, b) => a.f - b.f);
-
-    if (f <= anchors[0].f) return anchors[0].rgb;
-    if (f >= anchors[anchors.length - 1].f) return anchors[anchors.length - 1].rgb;
-
-    const lf = Math.log10(f);
-    for (let i = 0; i < anchors.length - 1; i++) {
-      const a = anchors[i], b = anchors[i + 1];
-      if (f >= a.f && f <= b.f) {
-        const la = Math.log10(a.f), lb = Math.log10(b.f);
-        const t = (lf - la) / ((lb - la) || 1e-9);
-        return [
-          Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t),
-          Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t),
-          Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t)
-        ];
-      }
-    }
-    return anchors[anchors.length - 1].rgb;
-  }
-
-  // Contour cell color:
-  // - freq_sync: Hue = Frequency (Blue -> Green -> Yellow -> Red), Brightness = Relative SPL (0 dB vivid -> -24 dB dark)
-  // - db_thermal: Classic Jet/Thermal dB colormap
-  function contourCellColor(f, relDb) {
-    const clamped = Math.max(-24, Math.min(0, relDb));
-    const norm = (clamped + 24) / 24; // 0 (-24 dB) .. 1 (0 dB)
-    if (state.contourColorMode === 'freq_sync') {
-      const [r0, g0, b0] = freqToBaseRGB(f);
-      // Gamma-shaped intensity so 0..-6 dB pops brightly and -18..-24 dB fades cleanly into dark background
-      const gain = 0.08 + 0.92 * Math.pow(norm, 1.25);
-      return `rgb(${Math.round(r0 * gain)},${Math.round(g0 * gain)},${Math.round(b0 * gain)})`;
-    } else {
-      const r = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 3.1))));
-      const g = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 2.0))));
-      const b = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 0.9))));
-      return `rgb(${r},${g},${b})`;
-    }
-  }
-
+  // ==================== COMPLEX MATH HELPERS ====================
   const C = {
     add: (a, b) => [a[0]+b[0], a[1]+b[1]],
     sub: (a, b) => [a[0]-b[0], a[1]-b[1]],
@@ -1077,6 +1201,7 @@
     }
   };
 
+  // Bessel J1(x) approximation for piston radiation impedance & directivity
   function besselJ1(x) {
     if (Math.abs(x) < 1e-8) return 0;
     const ax = Math.abs(x);
@@ -1094,6 +1219,7 @@
     }
   }
 
+  // Beranek/Olson radiation impedance for circular piston of area S in solid angle Omega
   function radImpedance(k, S, solidAngleFactor) {
     const a = Math.sqrt(S / Math.PI);
     const ka = k * a;
@@ -1104,6 +1230,30 @@
     return [Math.max(1e-6, Rr), Xr];
   }
 
+  // Shared Blue -> Green -> Yellow -> Red RGB interpolation for 2D Contour
+  function directivityRGB(t) {
+    // t in [0, 1]: 0 = Blue (#1d4ed8), 0.35 = Green (#22c55e), 0.70 = Yellow (#eab308), 1.0 = Red (#ef4444)
+    const stops = [
+      { t: 0.00, c: [29, 78, 216] },
+      { t: 0.25, c: [6, 182, 212] },
+      { t: 0.48, c: [34, 197, 94] },
+      { t: 0.74, c: [234, 179, 8] },
+      { t: 1.00, c: [239, 68, 68] }
+    ];
+    const tc = Math.max(0, Math.min(1, t));
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (tc >= stops[i].t && tc <= stops[i+1].t) {
+        const u = (tc - stops[i].t) / (stops[i+1].t - stops[i].t);
+        const r = Math.round(stops[i].c[0] + u * (stops[i+1].c[0] - stops[i].c[0]));
+        const g = Math.round(stops[i].c[1] + u * (stops[i+1].c[1] - stops[i].c[1]));
+        const b = Math.round(stops[i].c[2] + u * (stops[i+1].c[2] - stops[i].c[2]));
+        return `rgb(${r},${g},${b})`;
+      }
+    }
+    return 'rgb(239,68,68)';
+  }
+
+  // ==================== HORN FLARE GEOMETRY ENGINE ====================
   function hornAreaAt(x_m) {
     const S1 = state.s1_cm2 * 1e-4;
     const S2 = state.s2_cm2 * 1e-4;
@@ -1149,6 +1299,7 @@
       const r = 0.5 * (lo + hi);
       return Math.PI * r * r;
     }
+    // Constant Directivity (CD)
     const uSplit = 0.35;
     const Ssplit = S1 * Math.pow(ratio, 0.28);
     if (u <= uSplit) {
@@ -1162,6 +1313,7 @@
     }
   }
 
+  // ==================== HYBRID LEM + BEM SOLVER ====================
   function buildFrequencies() {
     const freqs = [];
     const fMin = 15, fMax = 20000, N = 220;
@@ -1181,12 +1333,11 @@
     const kR = k * Rb;
     const stepMag = 0.5 + 0.5 * (kR * kR) / (kR * kR + 1.45);
     const ripple = 1 + 0.11 * Math.sin(2.1 * kR) * Math.exp(-0.22 * kR);
-    const th = Math.abs(angleDeg) * Math.PI / 180;
+    const th = angleDeg * Math.PI / 180;
     const arg = k * driverRad_m * Math.sin(th);
     const dir = arg < 1e-5 ? 1.0 : Math.abs(2 * besselJ1(arg) / arg);
-    const wrapAtten = Math.pow(Math.cos(th * 0.5), 0.45 * Math.min(1, kR / 2));
     const phase = -0.35 * Math.atan(kR);
-    const mag = Math.max(0.03, stepMag * ripple * Math.max(0.05, dir) * wrapAtten);
+    const mag = Math.max(0.05, stepMag * ripple * Math.max(0.06, dir));
     return [mag * Math.cos(phase), mag * Math.sin(phase)];
   }
 
@@ -1312,13 +1463,17 @@
         Up_vel = Math.max(C.abs(Upf), C.abs(Upr)) / Sp;
         Ztot_e = C.add(Ze, C.scale(C.inv(Za_tot), Bl2_Sd2));
       } else {
+        // FLH or BLH: 48-segment ABCD Transmission Matrix
         const Zm = radImpedance(k, S2, state.solidAngle);
         let A = [1,0], B = [0,0], Cm = [0,0], D = [1,0];
         const ckd = Math.cos(k * dx), skd = Math.sin(k * dx);
         for (let s = 0; s < Nseg; s++) {
           const Smid = 0.5 * (segAreas[s] + segAreas[s+1]);
           const Zc_seg = RHO0 * C0 / Smid;
-          const a = [ckd, 0], b = [0, Zc_seg * skd], c = [0, skd / Zc_seg], d_ = [ckd, 0];
+          const a = [ckd, 0];
+          const b = [0, Zc_seg * skd];
+          const c = [0, skd / Zc_seg];
+          const d_ = [ckd, 0];
           const nA = C.add(C.mul(A, a), C.mul(B, c));
           const nB = C.add(C.mul(A, b), C.mul(B, d_));
           const nC = C.add(C.mul(Cm, a), C.mul(D, c));
@@ -1405,34 +1560,6 @@
     return { freqs, spl, phase, gd, exc, imp, vel, f3, refLvl, maxSpl, maxExc, maxVel, minImp, portLen_mm: portLen_m * 1000, Sp_cm2: Sp * 1e4 };
   }
 
-  let dirCache = null;
-  function buildDirectivityCache() {
-    const posAngles = [];
-    for (let a = 0; a <= 90; a += 5) posAngles.push(a);
-    const sims = posAngles.map(a => solveSystem(a));
-    const freqs = sims[0].freqs;
-    const onAxis = sims[0].spl;
-    const relGrid = sims.map(s => s.spl.map((v, i) => v - onAxis[i]));
-
-    function crossingAngle(c, thresholdDb) {
-      for (let r = 1; r < posAngles.length; r++) {
-        const v0 = relGrid[r-1][c], v1 = relGrid[r][c];
-        if (v1 <= thresholdDb) {
-          const t = (thresholdDb - v0) / ((v1 - v0) || -1e-9);
-          return posAngles[r-1] + Math.max(0, Math.min(1, t)) * (posAngles[r] - posAngles[r-1]);
-        }
-      }
-      return 90;
-    }
-
-    const iso3 = freqs.map((_, c) => crossingAngle(c, -3));
-    const iso6 = freqs.map((_, c) => crossingAngle(c, -6));
-    const iso12 = freqs.map((_, c) => crossingAngle(c, -12));
-
-    dirCache = { posAngles, sims, freqs, onAxis, relGrid, iso3, iso6, iso12 };
-    return dirCache;
-  }
-
   function smoothArray(freqs, vals, octFrac) {
     if (!octFrac || octFrac <= 0) return vals.slice();
     const halfFactor = Math.pow(2, 0.5 / octFrac);
@@ -1460,6 +1587,7 @@
     return null;
   }
 
+  // ==================== UNIT FORMATTING ====================
   const fmt = v => Number(v).toFixed(state.prec);
   const volToDisp = l => state.unit === 'metric' ? l : l / L_PER_FT3;
   const volFromDisp = v => state.unit === 'metric' ? v : v * L_PER_FT3;
@@ -1471,6 +1599,205 @@
   const uLen = () => state.unit === 'metric' ? 'mm' : 'in';
   const uArea = () => state.unit === 'metric' ? 'cm²' : 'in²';
 
+  // ==================== 3D POLAR DIRECTIVITY ENGINE (PLOTLY.JS) ====================
+  function getEffectiveRadiatorRadius_m() {
+    const d = state.drivers[state.driverIdx];
+    const Sd = d.sd_cm2 * 1e-4;
+    if (state.encType === 'flh') {
+      return Math.sqrt((state.s2_cm2 * 1e-4) / Math.PI);
+    }
+    return Math.sqrt(Sd / Math.PI);
+  }
+
+  /**
+   * Computes 3D spherical polar radiation mesh for a given frequency.
+   * Main radiation axis points along +X (theta = 0 at +X, theta = pi at -X).
+   * Combines piston directivity 2*J1(ka*sin(theta))/(ka*sin(theta)) with realistic
+   * baffle-step front-to-back attenuation and optional rectangular horn aspect ratio.
+   */
+  function build3DPolarTraces(freqHz, nTheta, nPhi, dynRangeDB, showWire) {
+    const a_eff = getEffectiveRadiatorRadius_m();
+    // Scale ka gently for large woofers/horns so 100Hz..20kHz clearly exhibits all 5 stages
+    const k = (2 * Math.PI * freqHz) / C0;
+    const ka = k * a_eff;
+    const isRectHorn = (state.encType === 'flh' && state.stlShape === 'rect');
+    const hornW_m = Math.max(0.05, state.hornW_mm * 1e-3);
+    const hornH_m = Math.max(0.05, (state.s2_cm2 * 1e-4) / hornW_m);
+
+    const X = [], Y = [], Z = [], Cdb = [], hoverTxt = [];
+    const omniWeight = 1 / (1 + Math.pow(ka / 1.15, 2)); // 1 at low freq -> 0 at high freq
+    const minLin = Math.pow(10, -dynRangeDB / 20);
+
+    for (let i = 0; i <= nTheta; i++) {
+      const th = (Math.PI * i) / nTheta; // 0 (front +X) to pi (rear -X)
+      const sinTh = Math.sin(th);
+      const cosTh = Math.cos(th);
+      const rowX = [], rowY = [], rowZ = [], rowC = [], rowH = [];
+
+      for (let j = 0; j <= nPhi; j++) {
+        const ph = (2 * Math.PI * j) / nPhi;
+        let dir = 1.0;
+
+        if (isRectHorn) {
+          // Rectangular aperture sinc directivity in H and V planes
+          const argW = 0.5 * k * hornW_m * sinTh * Math.cos(ph);
+          const argH = 0.5 * k * hornH_m * sinTh * Math.sin(ph);
+          const sincW = Math.abs(argW) < 1e-5 ? 1.0 : Math.abs(Math.sin(argW) / argW);
+          const sincH = Math.abs(argH) < 1e-5 ? 1.0 : Math.abs(Math.sin(argH) / argH);
+          dir = sincW * sincH;
+        } else {
+          // Circular piston directivity 2*J1(ka*sin(theta))/(ka*sin(theta))
+          const arg = ka * sinTh;
+          dir = arg < 1e-5 ? 1.0 : Math.abs((2 * besselJ1(arg)) / arg);
+        }
+
+        // Front-to-back baffle transition (omnidirectional at low ka, forward hemisphere at high ka)
+        let fbFactor = 1.0;
+        if (th > Math.PI * 0.5) {
+          const rearAngle = th - Math.PI * 0.5;
+          const baffleShadow = Math.exp(-0.95 * Math.pow(ka, 0.55) * rearAngle);
+          fbFactor = omniWeight + (1 - omniWeight) * (0.14 + 0.86 * Math.cos(th * 0.5) * Math.cos(th * 0.5)) * baffleShadow;
+        } else {
+          // Slight smoothing at very low ka so 100 Hz is a clean sphere
+          dir = omniWeight * (0.85 + 0.15 * dir) + (1 - omniWeight) * dir;
+        }
+
+        const mag = Math.max(minLin, dir * fbFactor);
+        const db = Math.max(-dynRangeDB, Math.min(0, 20 * Math.log10(mag)));
+        const r = Math.max(0.03, 1.0 + db / dynRangeDB);
+
+        // Map polar coordinates with main lobe along +X
+        rowX.push(r * cosTh);
+        rowY.push(r * sinTh * Math.cos(ph));
+        rowZ.push(r * sinTh * Math.sin(ph));
+        rowC.push(db);
+        rowH.push(`θ: ${(th*180/Math.PI).toFixed(0)}° | φ: ${(ph*180/Math.PI).toFixed(0)}°<br>Directivity: ${db.toFixed(1)} dB`);
+      }
+      X.push(rowX); Y.push(rowY); Z.push(rowZ); Cdb.push(rowC); hoverTxt.push(rowH);
+    }
+
+    const traces = [{
+      type: 'surface',
+      x: X, y: Y, z: Z,
+      surfacecolor: Cdb,
+      colorscale: PLOTLY_COLORSCALE,
+      cmin: -dynRangeDB,
+      cmax: 0,
+      showscale: false,
+      text: hoverTxt,
+      hoverinfo: 'text',
+      contours: {
+        x: { show: false },
+        y: { show: false },
+        z: { show: false }
+      },
+      lighting: {
+        ambient: 0.65,
+        diffuse: 0.65,
+        specular: 0.25,
+        roughness: 0.5
+      }
+    }];
+
+    // Subtle translucent wireframe reference sphere at R = 1.0
+    if (showWire) {
+      const wx = [], wy = [], wz = [];
+      const steps = 36;
+      // 3 principal circles (XY, XZ, YZ) + 2 meridian rings
+      const addCircle = (fn) => {
+        for (let s = 0; s <= steps; s++) {
+          const a = (2 * Math.PI * s) / steps;
+          const p = fn(a);
+          wx.push(p[0]); wy.push(p[1]); wz.push(p[2]);
+        }
+        wx.push(null); wy.push(null); wz.push(null);
+      };
+      addCircle(a => [Math.cos(a), Math.sin(a), 0]);
+      addCircle(a => [Math.cos(a), 0, Math.sin(a)]);
+      addCircle(a => [0, Math.cos(a), Math.sin(a)]);
+      addCircle(a => [Math.cos(a), Math.sin(a)*0.707, Math.sin(a)*0.707]);
+      addCircle(a => [Math.cos(a), Math.sin(a)*0.707, -Math.sin(a)*0.707]);
+
+      traces.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: wx, y: wy, z: wz,
+        line: { color: 'rgba(148, 163, 184, 0.22)', width: 1.2 },
+        hoverinfo: 'skip',
+        showlegend: false
+      });
+    }
+
+    return traces;
+  }
+
+  function render3DPolarDirectivity() {
+    if (typeof Plotly === 'undefined') {
+      document.getElementById('p3dPhysicsMeta').textContent = 'Plotly.js CDN loading or offline.';
+      return;
+    }
+    const a_eff = getEffectiveRadiatorRadius_m();
+    const dia_mm = a_eff * 2000;
+    const DR = state.polar3dDR;
+    const wire = state.polar3dWire;
+
+    document.getElementById('p3dColorMin').textContent = `-${DR} dB (Nulls / Off-Axis)`;
+    document.getElementById('p3dPhysicsMeta').textContent =
+      `Effective Radiator Ø: ${fmt(lenToDisp(dia_mm))} ${uLen()} (${state.encType === 'flh' ? 'Horn Mouth S2' : 'Driver Cone Sd'})`;
+
+    const baseLayout = (compact) => ({
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      margin: { l: 0, r: 0, t: 0, b: 0 },
+      scene: {
+        aspectmode: 'cube',
+        xaxis: { range: [-1.12, 1.12], visible: false },
+        yaxis: { range: [-1.12, 1.12], visible: false },
+        zaxis: { range: [-1.12, 1.12], visible: false },
+        camera: {
+          eye: compact ? { x: 1.35, y: 1.45, z: 0.85 } : { x: 1.45, y: 1.55, z: 0.9 }
+        },
+        bgcolor: 'rgba(0,0,0,0)'
+      }
+    });
+
+    const config = {
+      responsive: true,
+      displayModeBar: false
+    };
+
+    if (state.polar3dMode === 'breakdown') {
+      document.getElementById('polar3dGridWrap').style.display = 'block';
+      document.getElementById('polar3dInspectorWrap').style.display = 'none';
+      document.getElementById('polar3dSliderWrap').style.display = 'none';
+
+      const stageFreqs = [100, 1000, 5000, 10000, 20000];
+      stageFreqs.forEach((f, idx) => {
+        const divId = `p3d_${idx}`;
+        const traces = build3DPolarTraces(f, 32, 36, DR, wire);
+        Plotly.react(divId, traces, baseLayout(true), config);
+      });
+    } else {
+      document.getElementById('polar3dGridWrap').style.display = 'none';
+      document.getElementById('polar3dInspectorWrap').style.display = 'block';
+      document.getElementById('polar3dSliderWrap').style.display = 'flex';
+
+      const f = state.polar3dFreq;
+      const fLabel = f >= 1000 ? `${(f/1000).toFixed(2)} kHz` : `${Math.round(f)} Hz`;
+      document.getElementById('polar3dFreqReadout').textContent = fLabel;
+
+      const traces = build3DPolarTraces(f, 44, 48, DR, wire);
+      const lay = baseLayout(false);
+      lay.title = {
+        text: `3D Polar Radiation Pattern @ ${fLabel} (ka = ${((2*Math.PI*f/C0)*a_eff).toFixed(2)})`,
+        font: { color: '#e6edf3', size: 13, family: 'ui-monospace, monospace' },
+        y: 0.96
+      };
+      Plotly.react('p3d_single', traces, lay, { responsive: true, displayModeBar: true, modeBarButtonsToRemove: ['toImage'] });
+    }
+  }
+
+  // ==================== WATERTIGHT MANIFOLD STL HORN THROAT BUILDER ====================
   function buildHornThroatSTLMesh() {
     const Ltot = Math.max(50, state.l12_mm);
     const x0 = Math.max(0, Math.min(Ltot - 10, state.stlX0_mm));
@@ -1611,6 +1938,7 @@
     toast(`Exported binary STL (${mesh.triCount} triangles, ${mesh.vol_cm3.toFixed(1)} cm³)`);
   }
 
+  // ==================== CUT SHEET & DXF EXPORTER ====================
   function computeCutSheet() {
     const t = state.wallThk_mm;
     const isHorn = state.encType === 'flh' || state.encType === 'blh';
@@ -1698,202 +2026,35 @@
     toast('Exported 2D DXF with panels, driver cutout, and flare contour.');
   }
 
-  function drawHornBlueprint(ctx, W, H) {
-    ctx.fillStyle = '#071426';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-    ctx.lineWidth = 1;
-    const gStep = 24;
-    for (let x = 0; x < W; x += gStep) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += gStep) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
-
-    const L = Math.max(50, state.l12_mm);
-    const W_h = Math.max(40, state.hornW_mm);
-    const N = 80;
-    const xs = [], hs = [];
-    let maxH = 0, arcLen = 0;
-    for (let i = 0; i <= N; i++) {
-      const xm = (L * i) / N;
-      const hm = (hornAreaAt(xm * 1e-3) * 1e6) / W_h;
-      xs.push(xm); hs.push(hm);
-      if (hm > maxH) maxH = hm;
-      if (i > 0) arcLen += Math.hypot(xm - xs[i-1], (hm - hs[i-1]) * 0.5);
-    }
-    const hThroat = hs[0];
-    const hMouth = hs[N];
-    const mFlare = Math.log(Math.max(1.01, state.s2_cm2 / state.s1_cm2)) / (L * 1e-3);
-    const fcHz = (mFlare * C0) / (4 * Math.PI);
-
-    const padL = 86, padR = 96, padT = 62, padB = 78;
-    const availW = W - padL - padR;
-    const availH = H - padT - padB;
-    const sc = Math.min(availW / L, availH / Math.max(maxH, 100));
-    const drawW = L * sc;
-    const xStart = padL + (availW - drawW) * 0.5;
-    const yMid = padT + availH * 0.5;
-
-    const xOf = xm => xStart + xm * sc;
-    const yTop = hm => yMid - (hm * 0.5) * sc;
-    const yBot = hm => yMid + (hm * 0.5) * sc;
-
-    const sX0 = Math.max(0, Math.min(L, state.stlX0_mm));
-    const sX1 = Math.max(sX0, Math.min(L, state.stlX0_mm + state.stlLen_mm));
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-    ctx.fillRect(xOf(sX0), yTop(maxH) - 10, xOf(sX1) - xOf(sX0), maxH * sc + 20);
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.moveTo(xOf(sX1), yTop(maxH) - 10);
-    ctx.lineTo(xOf(sX1), yBot(maxH) + 10);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-    ctx.setLineDash([8, 4, 2, 4]);
-    ctx.beginPath(); ctx.moveTo(xStart - 22, yMid); ctx.lineTo(xOf(L) + 22, yMid); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.font = '10px ui-monospace, monospace';
-    for (let st = 0; st <= 10; st++) {
-      const xm = (L * st) / 10;
-      const hm = (hornAreaAt(xm * 1e-3) * 1e6) / W_h;
-      const px = xOf(xm);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-      ctx.beginPath(); ctx.moveTo(px, yTop(hm)); ctx.lineTo(px, yBot(hm)); ctx.stroke();
-      if (st % 2 === 0) {
-        ctx.fillStyle = '#7dd3fc';
-        ctx.textAlign = 'center';
-        ctx.fillText(`S${st}`, px, yMid - 4);
-        if (st > 0 && st < 10) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText(`${fmt(lenToDisp(hm))}`, px, yTop(hm) - 6);
-        }
-      }
-    }
-
-    const wall = state.wallThk_mm;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const px = xOf(xs[i]), py = yTop(hs[i] + 2 * wall);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const px = xOf(xs[i]), py = yBot(hs[i] + 2 * wall);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const px = xOf(xs[i]), py = yTop(hs[i]);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-    ctx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const px = xOf(xs[i]), py = yBot(hs[i]);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(xOf(0), yTop(hThroat)); ctx.lineTo(xOf(0), yBot(hThroat)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(xOf(L), yTop(hMouth)); ctx.lineTo(xOf(L), yBot(hMouth)); ctx.stroke();
-
-    function dimLine(x1, y1, x2, y2, label, color = '#f59e0b', textOff = -6) {
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const ah = 6;
-      for (const [px, py, dir] of [[x1, y1, 1], [x2, y2, -1]]) {
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + dir * ah * Math.cos(ang - 0.35), py + dir * ah * Math.sin(ang - 0.35));
-        ctx.lineTo(px + dir * ah * Math.cos(ang + 0.35), py + dir * ah * Math.sin(ang + 0.35));
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.save();
-      ctx.translate((x1 + x2) / 2, (y1 + y2) / 2);
-      if (Math.abs(y2 - y1) > Math.abs(x2 - x1)) ctx.rotate(-Math.PI / 2);
-      ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, 0, textOff);
-      ctx.restore();
-    }
-
-    const yDimL = yBot(maxH) + 34;
-    ctx.strokeStyle = 'rgba(245,158,11,0.4)';
-    ctx.beginPath(); ctx.moveTo(xOf(0), yBot(hThroat) + 4); ctx.lineTo(xOf(0), yDimL + 6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(xOf(L), yBot(hMouth) + 4); ctx.lineTo(xOf(L), yDimL + 6); ctx.stroke();
-    dimLine(xOf(0), yDimL, xOf(L), yDimL, `L12 = ${fmt(lenToDisp(L))} ${uLen()}  |  Curved Arc = ${fmt(lenToDisp(arcLen))} ${uLen()}`, '#f59e0b', -6);
-
-    const xDimT = xOf(0) - 26;
-    dimLine(xDimT, yTop(hThroat), xDimT, yBot(hThroat), `H1 ${fmt(lenToDisp(hThroat))}`, '#38bdf8', -6);
-
-    const xDimM = xOf(L) + 28;
-    dimLine(xDimM, yTop(hMouth), xDimM, yBot(hMouth), `H2 ${fmt(lenToDisp(hMouth))} ${uLen()}`, '#38bdf8', 14);
-
-    const d = state.drivers[state.driverIdx];
-    ctx.fillStyle = '#e0f2fe';
-    ctx.font = 'bold 12px ui-monospace, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(`TRANSDUCERLAB 2D HORN BLUEPRINT — ${state.hornFlare.toUpperCase()}${state.hornFlare==='hypex' ? ' (T='+state.hypexT+')' : ''}`, 22, 30);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText(`Driver: ${d.brand} ${d.model} | W: ${fmt(lenToDisp(W_h))} ${uLen()} | S1: ${fmt(areaToDisp(state.s1_cm2))} ${uArea()} → S2: ${fmt(areaToDisp(state.s2_cm2))} ${uArea()} | Fc ≈ ${fcHz.toFixed(1)} Hz`, 22, 46);
-
-    ctx.fillStyle = '#f59e0b';
-    ctx.textAlign = 'right';
-    ctx.fillText(`STL Slice: ${fmt(lenToDisp(sX0))}→${fmt(lenToDisp(sX1))} ${uLen()}`, W - 22, 30);
-  }
-
-  function exportBlueprintPNG(printAfter = false) {
-    const off = document.createElement('canvas');
-    off.width = 1600;
-    off.height = 960;
-    const ctx = off.getContext('2d');
-    ctx.scale(1.6, 1.6);
-    drawHornBlueprint(ctx, 1000, 600);
-    const dataUrl = off.toDataURL('image/png');
-    if (printAfter) {
-      const w = window.open('', '_blank');
-      if (w) {
-        w.document.write(`<html><head><title>TransducerLab Horn Blueprint</title><style>body{margin:0;background:#071426;display:flex;justify-content:center;align-items:center;}img{max-width:100%;height:auto;}</style></head><body><img src="${dataUrl}" onload="window.print()"></body></html>`);
-        w.document.close();
-      } else {
-        toast('Pop-up blocked — use Save Blueprint (.PNG) instead.');
-      }
-    } else {
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `TransducerLab_Horn_Blueprint_${state.hornFlare}.png`;
-      document.body.appendChild(a); a.click(); a.remove();
-      toast('Saved high-res 2D Horn Flare Blueprint (.PNG)');
-    }
-  }
-
   // ==================== VACS CANVAS RENDERING ====================
   let lastSim = null;
   let hoverX = null, hoverY = null;
 
   function drawVACS() {
+    const mode = state.plotMode;
+
+    // Toggle sub-toolbars & 2D vs 3D container visibility
+    document.getElementById('contourToolbar').classList.toggle('show', mode === 'contour');
+    document.getElementById('polar2dToolbar').classList.toggle('show', mode === 'polar');
+    document.getElementById('polar3dToolbar').classList.toggle('show', mode === 'polar3d');
+
+    const canvasWrap = document.getElementById('vacsCanvasWrap');
+    const p3dWrap = document.getElementById('polar3dContainer');
+    if (mode === 'polar3d') {
+      canvasWrap.style.display = 'none';
+      p3dWrap.classList.add('show');
+      render3DPolarDirectivity();
+      return;
+    } else {
+      canvasWrap.style.display = 'block';
+      p3dWrap.classList.remove('show');
+    }
+
     const canvas = document.getElementById('vacsCanvas');
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const W = Math.max(320, Math.floor(rect.width));
-    const H = 470;
+    const H = 440;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     const ctx = canvas.getContext('2d');
@@ -1901,47 +2062,29 @@
     ctx.fillStyle = '#090d12';
     ctx.fillRect(0, 0, W, H);
 
-    const mode = state.plotMode;
-    const showPolarBar = (mode === 'polar' || mode === 'both' || mode === 'contour');
-    const showContourBar = (mode === 'contour' || mode === 'both');
-    document.getElementById('polarControls').style.display = showPolarBar ? 'flex' : 'none';
-    document.getElementById('contourControls').style.display = showContourBar ? 'flex' : 'none';
-    document.getElementById('blueprintQuickBar').style.display = mode === 'flare' ? 'flex' : 'none';
-
-    if (mode === 'both') {
-      const splitX = Math.floor(W * 0.57);
-      drawContourPlotRegion(ctx, 0, 0, splitX - 4, H, true);
-      ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(splitX, 8); ctx.lineTo(splitX, H - 8); ctx.stroke();
-      drawPolarPlotRegion(ctx, splitX + 4, 0, W - splitX - 4, H, hoverX === null || hoverX >= splitX);
-      return;
-    }
-    if (mode === 'polar') {
-      drawPolarPlotRegion(ctx, 0, 0, W, H, true);
-      return;
-    }
-    if (mode === 'contour') {
-      drawContourPlotRegion(ctx, 0, 0, W, H, true);
-      return;
-    }
-    if (mode === 'flare') {
-      drawHornBlueprint(ctx, W, H);
-      document.getElementById('vacsReadout').innerHTML =
-        `<span>Flare: <b>${state.hornFlare.toUpperCase()}</b></span>` +
-        `<span>Length L12: <b>${fmt(lenToDisp(state.l12_mm))} ${uLen()}</b></span>` +
-        `<span>Throat S1: <b>${fmt(areaToDisp(state.s1_cm2))} ${uArea()}</b></span>` +
-        `<span>Mouth S2: <b>${fmt(areaToDisp(state.s2_cm2))} ${uArea()}</b></span>`;
-      return;
-    }
-
     const pad = { l: 58, r: 22, t: 24, b: 36 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
+
+    if (mode === 'polar') {
+      drawPolarPlot(ctx, W, H);
+      return;
+    }
+    if (mode === 'contour') {
+      drawContourPlot(ctx, W, H);
+      return;
+    }
+    if (mode === 'flare') {
+      drawFlarePlot(ctx, W, H, pad, pw, ph);
+      return;
+    }
+
     const sim = lastSim;
     const freqs = sim.freqs;
     const fMin = 15, fMax = 20000;
     const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
 
+    // Grid
     ctx.strokeStyle = '#1b232e';
     ctx.lineWidth = 1;
     const fTicks = [20, 30, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
@@ -2077,231 +2220,238 @@
     }
   }
 
-  // ==================== SYNCHRONIZED 2D DIRECTIVITY CONTOUR ====================
-  function drawContourPlotRegion(ctx, ox, oy, W, H, allowHover) {
-    const dc = dirCache || buildDirectivityCache();
-    const pad = { l: ox + 46, r: 66, t: oy + 36, b: 36 };
-    const pw = W - (pad.l - ox) - pad.r;
-    const ph = H - (pad.t - oy) - pad.b;
-    const freqs = dc.freqs;
-    const fMin = 15, fMax = 20000;
-    const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
-    const yOfAng = deg => pad.t + ((90 - deg) / 180) * ph;
+  function drawFlarePlot(ctx, W, H, pad, pw, ph) {
+    const L = state.l12_mm, W_h = state.hornW_mm;
+    const N = 80;
+    const xs = [], hs = [];
+    let maxH = 0;
+    for (let i = 0; i <= N; i++) {
+      const xm = (L * i) / N;
+      const hm = (hornAreaAt(xm * 1e-3) * 1e6) / W_h;
+      xs.push(xm); hs.push(hm);
+      if (hm > maxH) maxH = hm;
+    }
+    const xOf = x => pad.l + (x / L) * pw;
+    const yMid = pad.t + ph / 2;
+    const scaleY = (ph * 0.42) / (maxH * 0.5 || 1);
 
-    const fullAngles = [];
-    for (let a = 90; a >= -90; a -= 5) fullAngles.push(a);
+    const sX0 = Math.max(0, Math.min(L, state.stlX0_mm));
+    const sX1 = Math.max(sX0, Math.min(L, state.stlX0_mm + state.stlLen_mm));
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+    ctx.fillRect(xOf(sX0), pad.t, xOf(sX1) - xOf(sX0), ph);
+
+    ctx.strokeStyle = '#30363d'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yMid); ctx.lineTo(pad.l + pw, yMid); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = xOf(xs[i]), y = yMid - hs[i] * 0.5 * scaleY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = xOf(xs[i]), y = yMid + hs[i] * 0.5 * scaleY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#e6edf3'; ctx.font = '12px ui-monospace, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Flare: ${state.hornFlare.toUpperCase()}  |  L = ${fmt(lenToDisp(L))} ${uLen()}  |  Mouth H = ${fmt(lenToDisp(maxH))} ${uLen()}`, pad.l + 8, pad.t + 16);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`STL Throat Slice: ${fmt(lenToDisp(sX0))} → ${fmt(lenToDisp(sX1))} ${uLen()}`, pad.l + 8, pad.t + 34);
+  }
+
+  // Color-Matched Symmetric -90° to +90° 2D Directivity Contour with Isobars & Colorbar
+  function drawContourPlot(ctx, W, H) {
+    const pad = { l: 54, r: 64, t: 26, b: 36 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    const absAngles = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+    const simsByAbs = {};
+    absAngles.forEach(a => { simsByAbs[a] = solveSystem(a); });
+    const onAxis = simsByAbs[0];
+    const freqs = onAxis.freqs;
     const cols = freqs.length;
-    const cellW = pw / cols;
-    const cellH = ph / fullAngles.length;
 
-    // Heatmap cells with unified Frequency-Synced B-G-Y-R spectrum
-    for (let r = 0; r < fullAngles.length; r++) {
-      const absIdx = Math.round(Math.abs(fullAngles[r]) / 5);
-      const rowData = dc.relGrid[absIdx];
-      const y = pad.t + r * cellH;
+    // Symmetric angles -90 to +90 in 10 deg steps
+    const symAngles = [-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90];
+    const rows = symAngles.length;
+    const cellW = pw / cols;
+    const cellH = ph / rows;
+
+    const relGrid = [];
+    for (let r = 0; r < rows; r++) {
+      const a = Math.abs(symAngles[r]);
+      const rowArr = [];
       for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = contourCellColor(freqs[c], rowData[c]);
-        ctx.fillRect(pad.l + c * cellW, y, Math.ceil(cellW + 0.6), Math.ceil(cellH + 0.6));
+        const rel = Math.max(-24, Math.min(0, simsByAbs[a].spl[c] - onAxis.spl[c]));
+        rowArr.push(rel);
+        const t = (rel + 24) / 24;
+        ctx.fillStyle = directivityRGB(t);
+        ctx.fillRect(pad.l + c * cellW, pad.t + r * cellH, Math.ceil(cellW + 0.6), Math.ceil(cellH + 0.6));
       }
+      relGrid.push(rowArr);
     }
 
-    // Frequency grid & ticks
-    const fTicks = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
-    ctx.font = '10px ui-monospace, monospace';
+    // Isobar Contour Lines (-3, -6, -12 dB)
+    const drawIsobar = (thresh, color, dash) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash(dash);
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        let started = false;
+        for (let c = 0; c < cols; c++) {
+          // Find angle where rel drops below thresh
+          let crossDeg = 90;
+          for (let ai = 1; ai < absAngles.length; ai++) {
+            const v0 = simsByAbs[absAngles[ai-1]].spl[c] - onAxis.spl[c];
+            const v1 = simsByAbs[absAngles[ai]].spl[c] - onAxis.spl[c];
+            if (v1 <= thresh && v0 > thresh) {
+              const frac = (thresh - v0) / (v1 - v0 || -1e-9);
+              crossDeg = absAngles[ai-1] + frac * (absAngles[ai] - absAngles[ai-1]);
+              break;
+            }
+          }
+          const x = pad.l + (c + 0.5) * cellW;
+          const y = pad.t + ((sign * crossDeg + 90) / 180) * ph;
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    };
+    if (state.iso3) drawIsobar(-3, 'rgba(255,255,255,0.85)', []);
+    if (state.iso6) drawIsobar(-6, 'rgba(15,23,42,0.9)', [4, 3]);
+    if (state.iso12) drawIsobar(-12, 'rgba(255,255,255,0.55)', [2, 3]);
+
+    // Y-axis Angle Ticks (-90 to +90)
+    ctx.fillStyle = '#8b949e'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right';
+    for (const ang of [-90, -60, -30, 0, 30, 60, 90]) {
+      const y = pad.t + ((ang + 90) / 180) * ph;
+      ctx.fillText(`${ang > 0 ? '+' : ''}${ang}°`, pad.l - 6, y + 3);
+    }
+
+    // X-axis Log-Frequency Ticks
+    const fMin = 15, fMax = 20000;
+    const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
     ctx.textAlign = 'center';
-    for (const ft of fTicks) {
+    for (const ft of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) {
       const x = xOfF(ft);
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
       ctx.fillStyle = '#8b949e';
       ctx.fillText(ft >= 1000 ? (ft/1000)+'k' : String(ft), x, pad.t + ph + 16);
     }
 
-    // Angle grid & ticks (-90 to +90 every 30 deg)
-    ctx.textAlign = 'right';
-    for (let a = -90; a <= 90; a += 30) {
-      const y = yOfAng(a);
-      ctx.strokeStyle = a === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.28)';
-      ctx.lineWidth = a === 0 ? 1.2 : 1;
-      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-      ctx.fillStyle = '#e6edf3';
-      ctx.fillText(`${a > 0 ? '+' : ''}${a}°`, pad.l - 5, y + 3);
-    }
-
-    // Vertical Polar Frequency Marker Lines (exact B-G-Y-R match to Polar plot)
-    if (state.freqLines) {
-      state.polarFreqs.forEach((fVal, idx) => {
-        if (fVal < fMin || fVal > fMax) return;
-        const x = xOfF(fVal);
-        const col = BAND_COLORS[idx].hex;
-        ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 3; ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.strokeStyle = col; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = col; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-        const lbl = fVal >= 1000 ? (fVal / 1000).toFixed(fVal % 1000 === 0 ? 0 : 1) + 'k' : String(fVal);
-        ctx.fillText(lbl, x, pad.t - 5);
-      });
-    }
-
-    // Isobar contour lines (-3 dB, -6 dB, -12 dB)
-    function drawIsobar(arr, strokeStyle, lw, dash) {
-      for (const sign of [1, -1]) {
-        ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = lw + 1.5; ctx.setLineDash(dash);
-        ctx.beginPath();
-        for (let c = 0; c < cols; c++) {
-          const x = xOfF(freqs[c]), y = yOfAng(sign * arr[c]);
-          if (c === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-
-        ctx.strokeStyle = strokeStyle; ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (let c = 0; c < cols; c++) {
-          const x = xOfF(freqs[c]), y = yOfAng(sign * arr[c]);
-          if (c === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
-    if (state.iso3) drawIsobar(dc.iso3, '#fef08a', 1.3, [6, 4]);
-    if (state.iso6) drawIsobar(dc.iso6, '#ffffff', 1.9, []);
-    if (state.iso12) drawIsobar(dc.iso12, '#cbd5e1', 1.2, [2, 3]);
-
-    // Calibrated Right Legend Bar
-    const cbX = pad.l + pw + 10, cbW = 14;
+    // Calibrated Vertical Colorbar Legend on Right (0 dB top -> -24 dB bottom)
+    const cbX = pad.l + pw + 14, cbW = 14;
     for (let py = 0; py < ph; py++) {
-      const db = -(py / ph) * 24;
-      if (state.contourColorMode === 'freq_sync') {
-        const norm = (db + 24) / 24;
-        const g = Math.round((0.08 + 0.92 * Math.pow(norm, 1.25)) * 255);
-        ctx.fillStyle = `rgb(${g},${g},${g})`;
-      } else {
-        ctx.fillStyle = contourCellColor(1000, db);
-      }
+      const t = 1 - py / ph;
+      ctx.fillStyle = directivityRGB(t);
       ctx.fillRect(cbX, pad.t + py, cbW, 1.5);
     }
-    ctx.strokeStyle = '#30363d'; ctx.strokeRect(cbX, pad.t, cbW, ph);
-    ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left'; ctx.font = '10px ui-monospace, monospace';
-    for (let db = 0; db >= -24; db -= 6) {
+    ctx.strokeStyle = '#30363d';
+    ctx.strokeRect(cbX, pad.t, cbW, ph);
+    ctx.fillStyle = '#8b949e'; ctx.textAlign = 'left';
+    for (const db of [0, -6, -12, -18, -24]) {
       const y = pad.t + (-db / 24) * ph;
-      ctx.fillText(`${db} dB`, cbX + cbW + 4, y + 3);
+      ctx.fillText(`${db}dB`, cbX + cbW + 4, y + 3);
     }
 
-    // Header
-    ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left'; ctx.font = 'bold 11px ui-monospace, monospace';
-    const title = state.contourColorMode === 'freq_sync'
-      ? '2D CONTOUR (Blue=Low → Green → Yellow → Red=High | Brightness=dB)'
-      : '2D CONTOUR (Classic dB Thermal | -3/-6/-12 dB Isobars)';
-    ctx.fillText(title, pad.l, oy + 16);
+    ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left';
+    ctx.fillText('2D Directivity Contour (-90° to +90°, Normalized to 0° On-Axis)', pad.l, pad.t - 8);
 
-    // Live Crosshair & Readout
-    if (allowHover && hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
-      const tf = (hoverX - pad.l) / pw;
-      const fCur = Math.pow(10, Math.log10(fMin) + tf * (Math.log10(fMax) - Math.log10(fMin)));
-      let cIdx = 0, best = 1e9;
-      for (let i = 0; i < cols; i++) { const d = Math.abs(freqs[i] - fCur); if (d < best) { best = d; cIdx = i; } }
-      const angCur = 90 - ((hoverY - pad.t) / ph) * 180;
-      const absIdx = Math.min(18, Math.max(0, Math.round(Math.abs(angCur) / 5)));
-      const relVal = dc.relGrid[absIdx][cIdx];
-      const absVal = dc.onAxis[cIdx] + relVal;
-      const bw6 = (dc.iso6[cIdx] * 2).toFixed(0);
-      const [cr, cg, cb] = freqToBaseRGB(freqs[cIdx]);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+    // Live Cursor Readout
+    if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
+      const cIdx = Math.min(cols - 1, Math.max(0, Math.floor((hoverX - pad.l) / cellW)));
+      const rIdx = Math.min(rows - 1, Math.max(0, Math.floor((hoverY - pad.t) / cellH)));
+      const ang = symAngles[rIdx];
+      const relDb = relGrid[rIdx][cIdx];
+      const absDb = simsByAbs[Math.abs(ang)].spl[cIdx];
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(hoverX, pad.t); ctx.lineTo(hoverX, pad.t + ph); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pad.l, hoverY); ctx.lineTo(pad.l + pw, hoverY); ctx.stroke();
-
       document.getElementById('vacsReadout').innerHTML =
-        `<span>Freq: <b style="color:rgb(${cr},${cg},${cb})">${freqs[cIdx].toFixed(1)} Hz</b></span>` +
-        `<span>Angle: <b>${angCur >= 0 ? '+' : ''}${angCur.toFixed(0)}°</b></span>` +
-        `<span>Rel SPL: <b>${relVal.toFixed(1)} dB</b></span>` +
-        `<span>Abs SPL: <b>${absVal.toFixed(1)} dB</b></span>` +
-        `<span>-6 dB Beamwidth: <b>${bw6}°</b></span>`;
+        `<span>Freq: <b>${freqs[cIdx].toFixed(0)} Hz</b></span>` +
+        `<span>Angle: <b>${ang > 0 ? '+' : ''}${ang}°</b></span>` +
+        `<span>Rel SPL: <b>${relDb.toFixed(1)} dB</b></span>` +
+        `<span>Abs SPL: <b>${absDb.toFixed(1)} dB</b></span>`;
     }
   }
 
-  // ==================== SYNCHRONIZED POLAR DIRECTIVITY ====================
-  function drawPolarPlotRegion(ctx, ox, oy, W, H, updateReadout) {
-    const dc = dirCache || buildDirectivityCache();
-    const cx = ox + W * 0.52;
-    const cy = oy + H * 0.56;
-    const R = Math.min(W * 0.40, H * 0.37);
+  // Color-Matched 2D Polar Directivity (Blue -> Green -> Yellow -> Red) with Beamwidth Readout
+  function drawPolarPlot(ctx, W, H) {
+    const cx = W / 2 + 20, cy = H / 2 + 8, R = Math.min(W, H) * 0.39;
 
-    // Concentric dB rings (0, -6, -12, -18, -24 dB)
+    // Polar rings (0, -6, -12, -18, -24 dB)
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1;
     ctx.font = '10px ui-monospace, monospace';
     for (let db = 0; db <= 24; db += 6) {
       const r = R * (1 - db / 24);
-      ctx.strokeStyle = db === 6 ? 'rgba(255, 255, 255, 0.45)' : '#1f2937';
-      ctx.lineWidth = db === 6 ? 1.4 : 1;
-      ctx.setLineDash(db === 6 ? [4, 3] : []);
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = db === 6 ? '#e6edf3' : '#8b949e';
-      ctx.textAlign = 'left';
-      if (db < 24) ctx.fillText(`-${db} dB`, cx + 3, cy - r + 10);
+      if (db < 24) {
+        ctx.fillStyle = '#64748b'; ctx.textAlign = 'left';
+        ctx.fillText(`-${db}dB`, cx + 4, cy - r + 11);
+      }
     }
 
-    // Radial angle spokes & perimeter labels
+    // Radial spokes & perimeter degree labels
     for (let a = 0; a < 360; a += 30) {
       const rad = (a - 90) * Math.PI / 180;
-      ctx.strokeStyle = (a % 90 === 0) ? '#30363d' : '#1b232e';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#1f2937';
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad)); ctx.stroke();
-
       const lblDeg = a <= 180 ? a : a - 360;
-      const lx = cx + (R + 16) * Math.cos(rad);
-      const ly = cy + (R + 13) * Math.sin(rad);
-      ctx.fillStyle = lblDeg === 0 ? '#38bdf8' : '#8b949e';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${lblDeg > 0 ? '+' : ''}${lblDeg}°`, lx, ly + 3);
+      const lx = cx + (R + 18) * Math.cos(rad);
+      const ly = cy + (R + 18) * Math.sin(rad) + 3;
+      ctx.fillStyle = '#8b949e'; ctx.textAlign = 'center';
+      ctx.fillText(`${lblDeg > 0 ? '+' : ''}${lblDeg}°`, lx, ly);
     }
 
+    const onAxis = solveSystem(0);
     const angleSteps = [];
     for (let a = -90; a <= 90; a += 5) angleSteps.push(a);
+    const simsByAbsAngle = {};
+    for (let a = 0; a <= 90; a += 5) simsByAbsAngle[a] = solveSystem(a);
 
-    const bwSummary = [];
-    ctx.fillStyle = '#e6edf3'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'left';
-    ctx.fillText('POLAR DIRECTIVITY (-6 dB BW)', ox + 10, oy + 16);
-
-    // Draw F1 (Blue) -> F2 (Green) -> F3 (Yellow) -> F4 (Red)
+    const bwReadouts = [];
     state.polarFreqs.forEach((fTarget, idx) => {
       let fIdx = 0, best = 1e9;
-      dc.freqs.forEach((f, i) => { if (Math.abs(f - fTarget) < best) { best = Math.abs(f - fTarget); fIdx = i; } });
-      const bw6 = Math.round(dc.iso6[fIdx] * 2);
-      const col = BAND_COLORS[idx].hex;
-      bwSummary.push(`<span>${fTarget} Hz (${BAND_COLORS[idx].name}): <b style="color:${col}">${bw6}°</b></span>`);
+      onAxis.freqs.forEach((f, i) => { if (Math.abs(f - fTarget) < best) { best = Math.abs(f - fTarget); fIdx = i; } });
+      const ref0 = onAxis.spl[fIdx];
+      const color = POLAR_2D_COLORS[idx];
 
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2.3;
+      // Compute -6 dB beamwidth
+      let bwHalf = 90;
+      for (let a = 5; a <= 90; a += 5) {
+        const rel = simsByAbsAngle[a].spl[fIdx] - ref0;
+        if (rel <= -6) { bwHalf = a; break; }
+      }
+      bwReadouts.push(`<span style="color:${color}"><b>${fTarget >= 1000 ? (fTarget/1000)+'k' : fTarget}Hz</b>: ${bwHalf*2}° (-6dB)</span>`);
+
+      ctx.strokeStyle = color; ctx.lineWidth = 2.2;
       ctx.beginPath();
       angleSteps.forEach((deg, k) => {
-        const absIdx = Math.round(Math.abs(deg) / 5);
-        const rel = Math.max(-24, Math.min(0, dc.relGrid[absIdx][fIdx]));
+        const rel = Math.max(-24, Math.min(0, simsByAbsAngle[Math.abs(deg)].spl[fIdx] - ref0));
         const r = R * (1 + rel / 24);
-        const rad = (deg - 90) * Math.PI / 180;
+        const rad = (deg - 90) * Math.PI / 180; // 0 deg points UP
         const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
         if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
 
-      // Legend row at top-left of polar panel
-      ctx.fillStyle = col;
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      const colOff = (idx % 2) * 145;
-      const rowOff = Math.floor(idx / 2) * 14;
-      ctx.fillText(`■ ${fTarget} Hz (${bw6}°)`, ox + 10 + colOff, oy + 32 + rowOff);
+      ctx.fillStyle = color; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`■ ${fTarget} Hz  (${bwHalf*2}° BW)`, 14, 24 + idx * 18);
     });
 
-    if (updateReadout) {
-      document.getElementById('vacsReadout').innerHTML =
-        `<span style="color:var(--accent)">Synced -6 dB Beamwidth:</span> ` + bwSummary.join('');
-    }
+    document.getElementById('vacsReadout').innerHTML = `<span>-6 dB Beamwidth:</span> ${bwReadouts.join(' &nbsp;|&nbsp; ')}`;
   }
 
-  // ==================== 3D WIREFRAME, SHADED STL & 2D BLUEPRINT VIEWPORT ====================
+  // ==================== 3D WIREFRAME & SHADED STL VIEWPORT ====================
   function project3D(p, cx, cy, scale) {
     const cyaw = Math.cos(state.camYaw), syaw = Math.sin(state.camYaw);
     const cp = Math.cos(state.camPitch), sp = Math.sin(state.camPitch);
@@ -2318,7 +2468,7 @@
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const W = Math.max(320, Math.floor(rect.width));
-    const H = 460;
+    const H = 440;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     const ctx = canvas.getContext('2d');
@@ -2326,13 +2476,6 @@
     ctx.fillStyle = '#090d12';
     ctx.fillRect(0, 0, W, H);
 
-    if (state.viewMode === 'blueprint') {
-      drawHornBlueprint(ctx, W, H);
-      document.getElementById('cadReadout').textContent = 'Dimensioned 2D Horn Flare Blueprint — Use Blueprint (.PNG) or Print Blueprint below.';
-      return;
-    }
-
-    document.getElementById('cadReadout').textContent = 'Drag to orbit • Scroll to zoom • Driver & horn geometry synced to active alignment';
     const cx = W / 2, cy = H / 2;
 
     if (state.viewMode === 'stl') {
@@ -2448,6 +2591,7 @@
     }
   }
 
+  // ==================== UI SYNC & RENDERING ====================
   function syncInputsFromState() {
     document.querySelectorAll('[data-u="vol"]').forEach(el => el.textContent = uVol());
     document.querySelectorAll('[data-u="len"]').forEach(el => el.textContent = uLen());
@@ -2629,9 +2773,7 @@
 
   function refreshAll() {
     updateVisibility();
-    dirCache = null;
     lastSim = solveSystem();
-    if (state.plotMode === 'contour' || state.plotMode === 'polar' || state.plotMode === 'both') buildDirectivityCache();
     renderKPIs(lastSim);
     drawVACS();
     drawCAD();
@@ -2641,6 +2783,7 @@
     renderSnapshots();
   }
 
+  // ==================== CSV IMPORT / EXPORT (RFC-4180) ====================
   function exportDriversCSV() {
     const cols = ['brand','model','size_mm','fs','re','qms','qes','qts','vas_l','sd_cm2','xmax_mm','bl','le_mh','pe'];
     const esc = v => `"${String(v).replace(/"/g, '""')}"`;
@@ -2700,6 +2843,15 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
+  function setPlotMode(mode) {
+    state.plotMode = mode;
+    document.querySelectorAll('#plotModeBar button').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    drawVACS();
+  }
+
+  // ==================== EVENT BINDINGS ====================
   window.__selectDriver = idx => { state.driverIdx = idx; refreshAll(); toast(`Selected ${state.drivers[idx].brand} ${state.drivers[idx].model}`); };
   window.__toggleSnap = idx => { state.snapshots[idx].visible = !state.snapshots[idx].visible; refreshAll(); };
   window.__delSnap = idx => { state.snapshots.splice(idx, 1); refreshAll(); };
@@ -2735,13 +2887,43 @@
   });
 
   document.querySelectorAll('#plotModeBar button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#plotModeBar button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.plotMode = btn.dataset.mode;
-      if ((state.plotMode === 'contour' || state.plotMode === 'polar' || state.plotMode === 'both') && !dirCache) buildDirectivityCache();
+    btn.addEventListener('click', () => setPlotMode(btn.dataset.mode));
+  });
+  document.getElementById('btnJump3DPolar').addEventListener('click', () => setPlotMode('polar3d'));
+
+  // 2D Contour Isobars
+  ['iso3', 'iso6', 'iso12'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; drawVACS(); });
+  });
+
+  // 2D Polar Custom Frequencies
+  [0, 1, 2, 3].forEach(idx => {
+    document.getElementById('pFreq' + idx).addEventListener('input', e => {
+      state.polarFreqs[idx] = Math.max(20, Math.min(20000, parseFloat(e.target.value) || 1000));
       drawVACS();
     });
+  });
+
+  // 3D Polar Directivity Controls
+  document.querySelectorAll('#polar3dModeToggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#polar3dModeToggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.polar3dMode = btn.dataset.p3mode;
+      render3DPolarDirectivity();
+    });
+  });
+  document.getElementById('polar3dDR').addEventListener('change', e => {
+    state.polar3dDR = parseInt(e.target.value, 10);
+    render3DPolarDirectivity();
+  });
+  document.getElementById('polar3dWire').addEventListener('change', e => {
+    state.polar3dWire = e.target.checked;
+    render3DPolarDirectivity();
+  });
+  document.getElementById('polar3dFreqSlider').addEventListener('input', e => {
+    state.polar3dFreq = Math.pow(10, parseFloat(e.target.value));
+    render3DPolarDirectivity();
   });
 
   document.querySelectorAll('#viewModeBar button').forEach(btn => {
@@ -2765,23 +2947,6 @@
       drawCAD();
     });
   });
-
-  ['polF1','polF2','polF3','polF4'].forEach((id, idx) => {
-    document.getElementById(id).addEventListener('input', e => {
-      state.polarFreqs[idx] = Math.max(20, Math.min(18000, parseFloat(e.target.value) || 1000));
-      drawVACS();
-    });
-  });
-  document.getElementById('contourColorMode').addEventListener('change', e => { state.contourColorMode = e.target.value; drawVACS(); });
-  document.getElementById('chkIso3').addEventListener('change', e => { state.iso3 = e.target.checked; drawVACS(); });
-  document.getElementById('chkIso6').addEventListener('change', e => { state.iso6 = e.target.checked; drawVACS(); });
-  document.getElementById('chkIso12').addEventListener('change', e => { state.iso12 = e.target.checked; drawVACS(); });
-  document.getElementById('chkFreqLines').addEventListener('change', e => { state.freqLines = e.target.checked; drawVACS(); });
-
-  document.getElementById('btnExportBP_Vacs').addEventListener('click', () => exportBlueprintPNG(false));
-  document.getElementById('btnPrintBP_Vacs').addEventListener('click', () => exportBlueprintPNG(true));
-  document.getElementById('btnExportBP_Cad').addEventListener('click', () => exportBlueprintPNG(false));
-  document.getElementById('btnPrintBP_Cad').addEventListener('click', () => exportBlueprintPNG(true));
 
   const bind = (id, fn) => document.getElementById(id).addEventListener('input', e => { fn(e.target); refreshAll(); });
   bind('globalDriverSelect', el => state.driverIdx = parseInt(el.value, 10));
@@ -2845,7 +3010,7 @@
 
   const cadCanvas = document.getElementById('cadCanvas');
   let dragging = false, lx = 0, ly = 0;
-  cadCanvas.addEventListener('mousedown', e => { if (state.viewMode !== 'blueprint') { dragging = true; lx = e.clientX; ly = e.clientY; } });
+  cadCanvas.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
   window.addEventListener('mouseup', () => dragging = false);
   window.addEventListener('mousemove', e => {
     if (!dragging) return;
@@ -2855,7 +3020,6 @@
     drawCAD();
   });
   cadCanvas.addEventListener('wheel', e => {
-    if (state.viewMode === 'blueprint') return;
     e.preventDefault();
     state.camZoom = Math.max(0.4, Math.min(3.0, state.camZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
     drawCAD();
@@ -3009,6 +3173,7 @@
 
   window.addEventListener('resize', () => { drawVACS(); drawCAD(); });
 
+  // Initial boot
   syncInputsFromState();
   refreshAll();
 })();
