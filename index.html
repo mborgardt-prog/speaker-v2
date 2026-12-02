@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TransducerLab v2.2 — LEM + BEM, VACS Isobars, Horn Blueprint &amp; STL/DXF</title>
+<title>TransducerLab v2.3 — Synchronized VACS Contour &amp; Polar, LEM+BEM, Blueprint &amp; STL/DXF</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -16,6 +16,8 @@
     --accent2: #f59e0b;
     --green: #22c55e;
     --red: #ef4444;
+    --yellow: #facc15;
+    --blue: #3b82f6;
     --purple: #a855f7;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -301,6 +303,11 @@
     padding: 3px 6px;
     font-size: 11px;
   }
+  .sub-toolbar select {
+    width: auto;
+    padding: 3px 6px;
+    font-size: 11px;
+  }
   .pill-bar { display: flex; flex-wrap: wrap; gap: 4px; }
   .pill {
     background: var(--bg);
@@ -417,8 +424,8 @@
 <header>
   <div class="brand">
     <h1>TransducerLab</h1>
-    <span class="ver">v2.2 • NOV 29</span>
-    <span class="tag">LEM + BEM • VACS Isobars • Blueprint • STL/DXF</span>
+    <span class="ver">v2.3 • DEC 1</span>
+    <span class="tag">Synced B-G-Y-R Directivity • LEM + BEM • Blueprint • STL/DXF</span>
   </div>
   <div class="top-controls">
     <div style="display:flex;align-items:center;gap:6px;">
@@ -660,31 +667,39 @@
         <div class="card">
           <div class="plot-toolbar">
             <div class="pill-bar" id="plotModeBar">
-              <button class="pill active" data-mode="spl">SPL (dB)</button>
+              <button class="pill" data-mode="spl">SPL (dB)</button>
               <button class="pill" data-mode="phase">Phase &amp; Group Delay</button>
               <button class="pill" data-mode="excursion">Excursion vs Xmax</button>
               <button class="pill" data-mode="impedance">Impedance |Z|</button>
               <button class="pill" data-mode="velocity">Air Velocity</button>
               <button class="pill" data-mode="flare">Horn Blueprint</button>
-              <button class="pill" data-mode="contour">2D Directivity Contour</button>
+              <button class="pill active" data-mode="both">Contour + Polar (Synced)</button>
+              <button class="pill" data-mode="contour">2D Contour</button>
               <button class="pill" data-mode="polar">Polar Directivity</button>
             </div>
           </div>
 
-          <!-- Contextual Sub-Toolbar for Polar / Contour / Blueprint -->
-          <div id="polarControls" class="sub-toolbar" style="display:none;">
-            <span style="color:var(--accent);font-weight:700;">POLAR FREQS (Hz):</span>
-            <label><span class="color-dot" style="background:#22c55e;margin:0;"></span><input type="number" id="polF1" value="250" min="20" max="18000"></label>
-            <label><span class="color-dot" style="background:#38bdf8;margin:0;"></span><input type="number" id="polF2" value="1000" min="20" max="18000"></label>
-            <label><span class="color-dot" style="background:#f59e0b;margin:0;"></span><input type="number" id="polF3" value="3000" min="20" max="18000"></label>
-            <label><span class="color-dot" style="background:#ef4444;margin:0;"></span><input type="number" id="polF4" value="8000" min="20" max="18000"></label>
+          <!-- Synchronized Frequency Color Controls (Blue=Low, Green=Mid-Low, Yellow=Mid-High, Red=High) -->
+          <div id="polarControls" class="sub-toolbar">
+            <span style="color:var(--accent);font-weight:700;">SYNCED FREQ BANDS (Hz):</span>
+            <label title="Lowest Frequency (Blue)"><span class="color-dot" style="background:#3b82f6;margin:0;"></span>Low <input type="number" id="polF1" value="250" min="20" max="18000"></label>
+            <label title="Mid-Low Frequency (Green)"><span class="color-dot" style="background:#22c55e;margin:0;"></span>Mid-L <input type="number" id="polF2" value="1000" min="20" max="18000"></label>
+            <label title="Mid-High Frequency (Yellow)"><span class="color-dot" style="background:#facc15;margin:0;"></span>Mid-H <input type="number" id="polF3" value="3000" min="20" max="18000"></label>
+            <label title="Highest Frequency (Red)"><span class="color-dot" style="background:#ef4444;margin:0;"></span>High <input type="number" id="polF4" value="8000" min="20" max="18000"></label>
           </div>
 
-          <div id="contourControls" class="sub-toolbar" style="display:none;">
-            <span style="color:var(--accent);font-weight:700;">ISOBAR OVERLAYS:</span>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso3" checked> -3 dB (dashed)</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso6" checked> -6 dB (beamwidth)</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="chkIso12" checked> -12 dB (dotted)</label>
+          <div id="contourControls" class="sub-toolbar">
+            <span style="color:var(--accent);font-weight:700;">CONTOUR PALETTE:</span>
+            <select id="contourColorMode">
+              <option value="freq_sync" selected>Frequency-Synced (Blue → Green → Yellow → Red)</option>
+              <option value="db_thermal">Classic dB Thermal (-24 dB Blue → 0 dB Red)</option>
+            </select>
+            <span style="color:var(--muted);">|</span>
+            <span style="color:var(--accent);font-weight:700;">ISOBARS:</span>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkIso3" checked> -3 dB</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkIso6" checked> -6 dB</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkIso12" checked> -12 dB</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="chkFreqLines" checked> Polar Freq Markers</label>
           </div>
 
           <div id="blueprintQuickBar" class="sub-toolbar" style="display:none;justify-content:space-between;">
@@ -696,9 +711,9 @@
           </div>
 
           <div class="canvas-wrap">
-            <canvas id="vacsCanvas" height="460"></canvas>
+            <canvas id="vacsCanvas" height="470"></canvas>
             <div class="readout-bar" id="vacsReadout">
-              Move cursor over plot for live frequency / magnitude readout.
+              Move cursor over plot for live frequency / angle / dB readout.
             </div>
           </div>
         </div>
@@ -920,6 +935,15 @@
   const MM_PER_IN = 25.4;
   const CM2_PER_IN2 = 6.4516;
 
+  // UNIFIED FREQUENCY-TO-COLOR SPECTRUM (Low -> High):
+  // Blue (Lowest) -> Green (Mid-Low) -> Yellow (Mid-High) -> Red (Highest)
+  const BAND_COLORS = [
+    { name: 'Blue',   hex: '#3b82f6', rgb: [59, 130, 246] },  // F1: Lowest
+    { name: 'Green',  hex: '#22c55e', rgb: [34, 197, 94]  },  // F2: Mid-Low
+    { name: 'Yellow', hex: '#facc15', rgb: [250, 204, 21] },  // F3: Mid-High
+    { name: 'Red',    hex: '#ef4444', rgb: [239, 68, 68]  }   // F4: Highest
+  ];
+
   const DEFAULT_DRIVERS = [
     { brand:"Image Dynamics", model:"IDMAX 12 D2 (Series 4Ω)", size_mm:305, fs:24.9, re:3.6, qms:3.42, qes:0.39, qts:0.35, vas_l:74.5, sd_cm2:485, xmax_mm:24.4, bl:19.4, le_mh:2.1, pe:1000 },
     { brand:"Dayton Audio", model:"RSS315HO-4 (12\")", size_mm:305, fs:27.9, re:3.3, qms:3.61, qes:0.44, qts:0.39, vas_l:41.5, sd_cm2:483, xmax_mm:12.3, bl:16.9, le_mh:1.35, pe:700 },
@@ -962,16 +986,18 @@
     bafW_mm: 520,
     bafH_mm: 680,
     angleDeg: 0,
-    plotMode: 'spl',
+    plotMode: 'both', // Default to synchronized Contour + Polar view
     smoothOct: 12,
     traceMath: 'overlay',
     normalize: false,
     refCurve: null,
     snapshots: [],
     polarFreqs: [250, 1000, 3000, 8000],
+    contourColorMode: 'freq_sync',
     iso3: true,
     iso6: true,
     iso12: true,
+    freqLines: true,
     viewMode: 'wireframe',
     camYaw: -0.62,
     camPitch: 0.36,
@@ -988,6 +1014,51 @@
     stlFlangeMargin_mm: 24,
     stlFlangeThk_mm: 8
   };
+
+  // Interpolate exact RGB for any frequency f (Hz) anchored to the 4 Polar frequencies:
+  // F1 -> Blue, F2 -> Green, F3 -> Yellow, F4 -> Red
+  function freqToBaseRGB(f) {
+    const anchors = state.polarFreqs
+      .map((freq, idx) => ({ f: Math.max(15, freq), rgb: BAND_COLORS[idx].rgb }))
+      .sort((a, b) => a.f - b.f);
+
+    if (f <= anchors[0].f) return anchors[0].rgb;
+    if (f >= anchors[anchors.length - 1].f) return anchors[anchors.length - 1].rgb;
+
+    const lf = Math.log10(f);
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      if (f >= a.f && f <= b.f) {
+        const la = Math.log10(a.f), lb = Math.log10(b.f);
+        const t = (lf - la) / ((lb - la) || 1e-9);
+        return [
+          Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t),
+          Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t),
+          Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t)
+        ];
+      }
+    }
+    return anchors[anchors.length - 1].rgb;
+  }
+
+  // Contour cell color:
+  // - freq_sync: Hue = Frequency (Blue -> Green -> Yellow -> Red), Brightness = Relative SPL (0 dB vivid -> -24 dB dark)
+  // - db_thermal: Classic Jet/Thermal dB colormap
+  function contourCellColor(f, relDb) {
+    const clamped = Math.max(-24, Math.min(0, relDb));
+    const norm = (clamped + 24) / 24; // 0 (-24 dB) .. 1 (0 dB)
+    if (state.contourColorMode === 'freq_sync') {
+      const [r0, g0, b0] = freqToBaseRGB(f);
+      // Gamma-shaped intensity so 0..-6 dB pops brightly and -18..-24 dB fades cleanly into dark background
+      const gain = 0.08 + 0.92 * Math.pow(norm, 1.25);
+      return `rgb(${Math.round(r0 * gain)},${Math.round(g0 * gain)},${Math.round(b0 * gain)})`;
+    } else {
+      const r = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 3.1))));
+      const g = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 2.0))));
+      const b = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * norm - 0.9))));
+      return `rgb(${r},${g},${b})`;
+    }
+  }
 
   const C = {
     add: (a, b) => [a[0]+b[0], a[1]+b[1]],
@@ -1813,6 +1884,7 @@
     }
   }
 
+  // ==================== VACS CANVAS RENDERING ====================
   let lastSim = null;
   let hoverX = null, hoverY = null;
 
@@ -1821,7 +1893,7 @@
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const W = Math.max(320, Math.floor(rect.width));
-    const H = 460;
+    const H = 470;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     const ctx = canvas.getContext('2d');
@@ -1830,20 +1902,26 @@
     ctx.fillRect(0, 0, W, H);
 
     const mode = state.plotMode;
-    document.getElementById('polarControls').style.display = mode === 'polar' ? 'flex' : 'none';
-    document.getElementById('contourControls').style.display = mode === 'contour' ? 'flex' : 'none';
+    const showPolarBar = (mode === 'polar' || mode === 'both' || mode === 'contour');
+    const showContourBar = (mode === 'contour' || mode === 'both');
+    document.getElementById('polarControls').style.display = showPolarBar ? 'flex' : 'none';
+    document.getElementById('contourControls').style.display = showContourBar ? 'flex' : 'none';
     document.getElementById('blueprintQuickBar').style.display = mode === 'flare' ? 'flex' : 'none';
 
-    const pad = { l: 58, r: 22, t: 24, b: 36 };
-    const pw = W - pad.l - pad.r;
-    const ph = H - pad.t - pad.b;
-
+    if (mode === 'both') {
+      const splitX = Math.floor(W * 0.57);
+      drawContourPlotRegion(ctx, 0, 0, splitX - 4, H, true);
+      ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(splitX, 8); ctx.lineTo(splitX, H - 8); ctx.stroke();
+      drawPolarPlotRegion(ctx, splitX + 4, 0, W - splitX - 4, H, hoverX === null || hoverX >= splitX);
+      return;
+    }
     if (mode === 'polar') {
-      drawPolarPlot(ctx, W, H);
+      drawPolarPlotRegion(ctx, 0, 0, W, H, true);
       return;
     }
     if (mode === 'contour') {
-      drawContourPlot(ctx, W, H);
+      drawContourPlotRegion(ctx, 0, 0, W, H, true);
       return;
     }
     if (mode === 'flare') {
@@ -1856,6 +1934,9 @@
       return;
     }
 
+    const pad = { l: 58, r: 22, t: 24, b: 36 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
     const sim = lastSim;
     const freqs = sim.freqs;
     const fMin = 15, fMax = 20000;
@@ -1996,20 +2077,12 @@
     }
   }
 
-  function contourColor(relDb) {
-    const clamped = Math.max(-24, Math.min(0, relDb));
-    const t = (clamped + 24) / 24;
-    const r = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4*t - 3.1))));
-    const g = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4*t - 2.0))));
-    const b = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4*t - 0.9))));
-    return `rgb(${r},${g},${b})`;
-  }
-
-  function drawContourPlot(ctx, W, H) {
+  // ==================== SYNCHRONIZED 2D DIRECTIVITY CONTOUR ====================
+  function drawContourPlotRegion(ctx, ox, oy, W, H, allowHover) {
     const dc = dirCache || buildDirectivityCache();
-    const pad = { l: 54, r: 78, t: 28, b: 36 };
-    const pw = W - pad.l - pad.r;
-    const ph = H - pad.t - pad.b;
+    const pad = { l: ox + 46, r: 66, t: oy + 36, b: 36 };
+    const pw = W - (pad.l - ox) - pad.r;
+    const ph = H - (pad.t - oy) - pad.b;
     const freqs = dc.freqs;
     const fMin = 15, fMax = 20000;
     const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
@@ -2021,17 +2094,19 @@
     const cellW = pw / cols;
     const cellH = ph / fullAngles.length;
 
+    // Heatmap cells with unified Frequency-Synced B-G-Y-R spectrum
     for (let r = 0; r < fullAngles.length; r++) {
       const absIdx = Math.round(Math.abs(fullAngles[r]) / 5);
       const rowData = dc.relGrid[absIdx];
       const y = pad.t + r * cellH;
       for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = contourColor(rowData[c]);
+        ctx.fillStyle = contourCellColor(freqs[c], rowData[c]);
         ctx.fillRect(pad.l + c * cellW, y, Math.ceil(cellW + 0.6), Math.ceil(cellH + 0.6));
       }
     }
 
-    const fTicks = [20, 30, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+    // Frequency grid & ticks
+    const fTicks = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
     ctx.font = '10px ui-monospace, monospace';
     ctx.textAlign = 'center';
     for (const ft of fTicks) {
@@ -2042,6 +2117,7 @@
       ctx.fillText(ft >= 1000 ? (ft/1000)+'k' : String(ft), x, pad.t + ph + 16);
     }
 
+    // Angle grid & ticks (-90 to +90 every 30 deg)
     ctx.textAlign = 'right';
     for (let a = -90; a <= 90; a += 30) {
       const y = yOfAng(a);
@@ -2049,12 +2125,30 @@
       ctx.lineWidth = a === 0 ? 1.2 : 1;
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
       ctx.fillStyle = '#e6edf3';
-      ctx.fillText(`${a > 0 ? '+' : ''}${a}°`, pad.l - 6, y + 3);
+      ctx.fillText(`${a > 0 ? '+' : ''}${a}°`, pad.l - 5, y + 3);
     }
 
+    // Vertical Polar Frequency Marker Lines (exact B-G-Y-R match to Polar plot)
+    if (state.freqLines) {
+      state.polarFreqs.forEach((fVal, idx) => {
+        if (fVal < fMin || fVal > fMax) return;
+        const x = xOfF(fVal);
+        const col = BAND_COLORS[idx].hex;
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 3; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        const lbl = fVal >= 1000 ? (fVal / 1000).toFixed(fVal % 1000 === 0 ? 0 : 1) + 'k' : String(fVal);
+        ctx.fillText(lbl, x, pad.t - 5);
+      });
+    }
+
+    // Isobar contour lines (-3 dB, -6 dB, -12 dB)
     function drawIsobar(arr, strokeStyle, lw, dash) {
       for (const sign of [1, -1]) {
-        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = lw + 1.6; ctx.setLineDash(dash);
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = lw + 1.5; ctx.setLineDash(dash);
         ctx.beginPath();
         for (let c = 0; c < cols; c++) {
           const x = xOfF(freqs[c]), y = yOfAng(sign * arr[c]);
@@ -2072,27 +2166,39 @@
       }
       ctx.setLineDash([]);
     }
-    if (state.iso3) drawIsobar(dc.iso3, '#fef08a', 1.4, [6, 4]);
-    if (state.iso6) drawIsobar(dc.iso6, '#ffffff', 2.0, []);
-    if (state.iso12) drawIsobar(dc.iso12, '#cbd5e1', 1.3, [2, 3]);
+    if (state.iso3) drawIsobar(dc.iso3, '#fef08a', 1.3, [6, 4]);
+    if (state.iso6) drawIsobar(dc.iso6, '#ffffff', 1.9, []);
+    if (state.iso12) drawIsobar(dc.iso12, '#cbd5e1', 1.2, [2, 3]);
 
-    const cbX = pad.l + pw + 14, cbW = 16;
+    // Calibrated Right Legend Bar
+    const cbX = pad.l + pw + 10, cbW = 14;
     for (let py = 0; py < ph; py++) {
       const db = -(py / ph) * 24;
-      ctx.fillStyle = contourColor(db);
+      if (state.contourColorMode === 'freq_sync') {
+        const norm = (db + 24) / 24;
+        const g = Math.round((0.08 + 0.92 * Math.pow(norm, 1.25)) * 255);
+        ctx.fillStyle = `rgb(${g},${g},${g})`;
+      } else {
+        ctx.fillStyle = contourCellColor(1000, db);
+      }
       ctx.fillRect(cbX, pad.t + py, cbW, 1.5);
     }
     ctx.strokeStyle = '#30363d'; ctx.strokeRect(cbX, pad.t, cbW, ph);
     ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left'; ctx.font = '10px ui-monospace, monospace';
-    for (let db = 0; db >= -24; db -= 3) {
+    for (let db = 0; db >= -24; db -= 6) {
       const y = pad.t + (-db / 24) * ph;
-      ctx.fillText(`${db} dB`, cbX + cbW + 5, y + 3);
+      ctx.fillText(`${db} dB`, cbX + cbW + 4, y + 3);
     }
 
+    // Header
     ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left'; ctx.font = 'bold 11px ui-monospace, monospace';
-    ctx.fillText('2D Directivity Contour (Normalized to 0° On-Axis) — Isobars: -3 dB / -6 dB / -12 dB', pad.l, 16);
+    const title = state.contourColorMode === 'freq_sync'
+      ? '2D CONTOUR (Blue=Low → Green → Yellow → Red=High | Brightness=dB)'
+      : '2D CONTOUR (Classic dB Thermal | -3/-6/-12 dB Isobars)';
+    ctx.fillText(title, pad.l, oy + 16);
 
-    if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
+    // Live Crosshair & Readout
+    if (allowHover && hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
       const tf = (hoverX - pad.l) / pw;
       const fCur = Math.pow(10, Math.log10(fMin) + tf * (Math.log10(fMax) - Math.log10(fMin)));
       let cIdx = 0, best = 1e9;
@@ -2102,13 +2208,14 @@
       const relVal = dc.relGrid[absIdx][cIdx];
       const absVal = dc.onAxis[cIdx] + relVal;
       const bw6 = (dc.iso6[cIdx] * 2).toFixed(0);
+      const [cr, cg, cb] = freqToBaseRGB(freqs[cIdx]);
 
       ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(hoverX, pad.t); ctx.lineTo(hoverX, pad.t + ph); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pad.l, hoverY); ctx.lineTo(pad.l + pw, hoverY); ctx.stroke();
 
       document.getElementById('vacsReadout').innerHTML =
-        `<span>Freq: <b>${freqs[cIdx].toFixed(1)} Hz</b></span>` +
+        `<span>Freq: <b style="color:rgb(${cr},${cg},${cb})">${freqs[cIdx].toFixed(1)} Hz</b></span>` +
         `<span>Angle: <b>${angCur >= 0 ? '+' : ''}${angCur.toFixed(0)}°</b></span>` +
         `<span>Rel SPL: <b>${relVal.toFixed(1)} dB</b></span>` +
         `<span>Abs SPL: <b>${absVal.toFixed(1)} dB</b></span>` +
@@ -2116,23 +2223,28 @@
     }
   }
 
-  function drawPolarPlot(ctx, W, H) {
+  // ==================== SYNCHRONIZED POLAR DIRECTIVITY ====================
+  function drawPolarPlotRegion(ctx, ox, oy, W, H, updateReadout) {
     const dc = dirCache || buildDirectivityCache();
-    const cx = W * 0.52, cy = H * 0.52, R = Math.min(W * 0.42, H * 0.41);
+    const cx = ox + W * 0.52;
+    const cy = oy + H * 0.56;
+    const R = Math.min(W * 0.40, H * 0.37);
 
+    // Concentric dB rings (0, -6, -12, -18, -24 dB)
     ctx.font = '10px ui-monospace, monospace';
     for (let db = 0; db <= 24; db += 6) {
       const r = R * (1 - db / 24);
-      ctx.strokeStyle = db === 6 ? 'rgba(245, 158, 11, 0.55)' : '#1f2937';
-      ctx.lineWidth = db === 6 ? 1.5 : 1;
+      ctx.strokeStyle = db === 6 ? 'rgba(255, 255, 255, 0.45)' : '#1f2937';
+      ctx.lineWidth = db === 6 ? 1.4 : 1;
       ctx.setLineDash(db === 6 ? [4, 3] : []);
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = db === 6 ? '#f59e0b' : '#8b949e';
+      ctx.fillStyle = db === 6 ? '#e6edf3' : '#8b949e';
       ctx.textAlign = 'left';
-      if (db < 24) ctx.fillText(`-${db} dB`, cx + 4, cy - r + 11);
+      if (db < 24) ctx.fillText(`-${db} dB`, cx + 3, cy - r + 10);
     }
 
+    // Radial angle spokes & perimeter labels
     for (let a = 0; a < 360; a += 30) {
       const rad = (a - 90) * Math.PI / 180;
       ctx.strokeStyle = (a % 90 === 0) ? '#30363d' : '#1b232e';
@@ -2140,29 +2252,30 @@
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad)); ctx.stroke();
 
       const lblDeg = a <= 180 ? a : a - 360;
-      const lx = cx + (R + 18) * Math.cos(rad);
-      const ly = cy + (R + 14) * Math.sin(rad);
+      const lx = cx + (R + 16) * Math.cos(rad);
+      const ly = cy + (R + 13) * Math.sin(rad);
       ctx.fillStyle = lblDeg === 0 ? '#38bdf8' : '#8b949e';
       ctx.textAlign = 'center';
       ctx.fillText(`${lblDeg > 0 ? '+' : ''}${lblDeg}°`, lx, ly + 3);
     }
 
-    const colors = ['#22c55e', '#38bdf8', '#f59e0b', '#ef4444'];
     const angleSteps = [];
     for (let a = -90; a <= 90; a += 5) angleSteps.push(a);
 
     const bwSummary = [];
     ctx.fillStyle = '#e6edf3'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'left';
-    ctx.fillText('POLAR COVERAGE (-6 dB BW)', 14, 24);
+    ctx.fillText('POLAR DIRECTIVITY (-6 dB BW)', ox + 10, oy + 16);
 
+    // Draw F1 (Blue) -> F2 (Green) -> F3 (Yellow) -> F4 (Red)
     state.polarFreqs.forEach((fTarget, idx) => {
       let fIdx = 0, best = 1e9;
       dc.freqs.forEach((f, i) => { if (Math.abs(f - fTarget) < best) { best = Math.abs(f - fTarget); fIdx = i; } });
       const bw6 = Math.round(dc.iso6[fIdx] * 2);
-      bwSummary.push(`<span>${fTarget} Hz: <b style="color:${colors[idx]}">${bw6}°</b></span>`);
+      const col = BAND_COLORS[idx].hex;
+      bwSummary.push(`<span>${fTarget} Hz (${BAND_COLORS[idx].name}): <b style="color:${col}">${bw6}°</b></span>`);
 
-      ctx.strokeStyle = colors[idx];
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.3;
       ctx.beginPath();
       angleSteps.forEach((deg, k) => {
         const absIdx = Math.round(Math.abs(deg) / 5);
@@ -2174,15 +2287,21 @@
       });
       ctx.stroke();
 
-      ctx.fillStyle = colors[idx];
-      ctx.font = '11px ui-monospace, monospace';
-      ctx.fillText(`■ ${fTarget} Hz → ${bw6}° BW`, 14, 44 + idx * 18);
+      // Legend row at top-left of polar panel
+      ctx.fillStyle = col;
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      const colOff = (idx % 2) * 145;
+      const rowOff = Math.floor(idx / 2) * 14;
+      ctx.fillText(`■ ${fTarget} Hz (${bw6}°)`, ox + 10 + colOff, oy + 32 + rowOff);
     });
 
-    document.getElementById('vacsReadout').innerHTML =
-      `<span style="color:var(--accent2)">-6 dB Beamwidth:</span> ` + bwSummary.join('');
+    if (updateReadout) {
+      document.getElementById('vacsReadout').innerHTML =
+        `<span style="color:var(--accent)">Synced -6 dB Beamwidth:</span> ` + bwSummary.join('');
+    }
   }
 
+  // ==================== 3D WIREFRAME, SHADED STL & 2D BLUEPRINT VIEWPORT ====================
   function project3D(p, cx, cy, scale) {
     const cyaw = Math.cos(state.camYaw), syaw = Math.sin(state.camYaw);
     const cp = Math.cos(state.camPitch), sp = Math.sin(state.camPitch);
@@ -2512,7 +2631,7 @@
     updateVisibility();
     dirCache = null;
     lastSim = solveSystem();
-    if (state.plotMode === 'contour' || state.plotMode === 'polar') buildDirectivityCache();
+    if (state.plotMode === 'contour' || state.plotMode === 'polar' || state.plotMode === 'both') buildDirectivityCache();
     renderKPIs(lastSim);
     drawVACS();
     drawCAD();
@@ -2620,7 +2739,7 @@
       document.querySelectorAll('#plotModeBar button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.plotMode = btn.dataset.mode;
-      if ((state.plotMode === 'contour' || state.plotMode === 'polar') && !dirCache) buildDirectivityCache();
+      if ((state.plotMode === 'contour' || state.plotMode === 'polar' || state.plotMode === 'both') && !dirCache) buildDirectivityCache();
       drawVACS();
     });
   });
@@ -2653,9 +2772,11 @@
       drawVACS();
     });
   });
+  document.getElementById('contourColorMode').addEventListener('change', e => { state.contourColorMode = e.target.value; drawVACS(); });
   document.getElementById('chkIso3').addEventListener('change', e => { state.iso3 = e.target.checked; drawVACS(); });
   document.getElementById('chkIso6').addEventListener('change', e => { state.iso6 = e.target.checked; drawVACS(); });
   document.getElementById('chkIso12').addEventListener('change', e => { state.iso12 = e.target.checked; drawVACS(); });
+  document.getElementById('chkFreqLines').addEventListener('change', e => { state.freqLines = e.target.checked; drawVACS(); });
 
   document.getElementById('btnExportBP_Vacs').addEventListener('click', () => exportBlueprintPNG(false));
   document.getElementById('btnPrintBP_Vacs').addEventListener('click', () => exportBlueprintPNG(true));
