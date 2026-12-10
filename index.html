@@ -374,16 +374,71 @@
   }
   .polar3d-plot {
     width: 100%;
-    height: 265px;
+    height: 305px;
   }
   .polar3d-single-wrap {
     width: 100%;
-    height: 460px;
+    height: 620px;
     background: #0d131c;
     border: 1px solid var(--border);
     border-radius: 6px;
     overflow: hidden;
   }
+  /* Large single-box 3D polar frequency slider bar */
+  .polar3d-freqbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    background: #0d131c;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .polar3d-freqbar .fb-label {
+    font-size: 12px; font-weight: 700; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap;
+  }
+  .polar3d-freqbar .fb-end {
+    font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap;
+  }
+  .polar3d-freq-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 22%, #22c55e 45%, #eab308 68%, #f97316 85%, #ef4444 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer;
+  }
+  .polar3d-freq-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #e6edf3; border: 3px solid #0d1117;
+    box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgba(0,0,0,0.5);
+    cursor: grab;
+  }
+  .polar3d-freq-slider::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #e6edf3; border: 3px solid #0d1117;
+    box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgba(0,0,0,0.5);
+    cursor: grab;
+  }
+  .polar3d-freq-slider::-moz-range-track {
+    height: 12px; border-radius: 999px;
+    background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 22%, #22c55e 45%, #eab308 68%, #f97316 85%, #ef4444 100%);
+  }
+  .polar3d-freqbar .fb-readout {
+    font-family: var(--mono); font-size: 22px; font-weight: 800;
+    color: var(--accent); min-width: 118px; text-align: right; white-space: nowrap;
+  }
+  .polar3d-refline {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin-top: 8px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  }
+  .polar3d-refline .ref-spl { color: var(--text); font-weight: 700; }
   .colorbar-legend {
     margin-top: 10px;
     padding: 8px 12px;
@@ -404,7 +459,77 @@
     height: 12px;
     border-radius: 999px;
     background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 22%, #22c55e 45%, #eab308 68%, #f97316 85%, #ef4444 100%);
+    background-size: 200% 100%;
+    animation: colorbarSlide 5s ease-in-out infinite alternate;
     border: 1px solid rgba(255,255,255,0.15);
+  }
+  @keyframes colorbarSlide { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
+  /* Universal chart + data-info layout (all visualizer modes, all charts) */
+  .chart-info-row { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; }
+  #mainPlotCard {
+    border: 1px solid #7f1d1d;
+    box-shadow: 0 0 18px rgba(220,38,38,0.18), inset 0 0 24px rgba(220,38,38,0.05);
+    background: linear-gradient(180deg, #17121a, #161b22 40%);
+  }
+  .info-panel {
+    flex: 0 0 252px;
+    background: #111827;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    box-shadow: 0 0 18px rgba(220,38,38,0.15);
+    display: flex; flex-direction: column;
+  }
+  .info-panel .ip-title { text-align: center; color: #f87171; font-weight: 800; letter-spacing: 1px; font-size: 13px; margin-bottom: 4px; }
+  .ip-rows { font-family: var(--mono); font-size: 11px; margin-top: 2px; }
+  .ip-row { display: flex; justify-content: space-between; gap: 8px; padding: 2.5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .ip-row .ip-lab { color: var(--muted); }
+  .ip-row .ip-val { color: var(--text); font-weight: 700; text-align: right; }
+  .ip-status { margin-top: auto; text-align: center; font-weight: 800; font-size: 14px; letter-spacing: 0.8px; color: #fff; background: #14532d; border-radius: 5px; padding: 7px 0; }
+  .ip-turnup { text-align: center; color: #ef4444; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; margin-top: 9px; text-shadow: 0 0 8px rgba(239,68,68,0.75); animation: ipTurnUpPulse 1.6s ease-in-out infinite; }
+  @keyframes ipTurnUpPulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+  /* Knob + Matrix power-meter column (sketch: animated smoke, spinning 11,
+     gradient like the Matrix starting blue ending black, red at 11, green at POWER) */
+  .knob-meter-row { display: flex; gap: 10px; align-items: center; }
+  .knob-meter-row svg { flex: 1; min-width: 0; }
+  .smoke-wisp { opacity: 0; transform-box: fill-box; animation: smokeRise 2.8s ease-in-out infinite; }
+  .smoke-wisp.d1 { animation-delay: 0.7s; }
+  .smoke-wisp.d2 { animation-delay: 1.4s; }
+  @keyframes smokeRise { 0% { transform: translateY(5px); opacity: 0; } 35% { opacity: 0.8; } 100% { transform: translateY(-7px); opacity: 0; } }
+  .power-meter {
+    position: relative; flex: 0 0 46px; height: 172px;
+    border: 1px solid #7f1d1d; border-radius: 10px 10px 6px 6px; overflow: hidden;
+    background: linear-gradient(180deg, #020617 0%, #000000 35%, #0c2a4d 70%, #1d4ed8 100%);
+    box-shadow: inset 0 0 14px rgba(0,0,0,0.8), 0 0 10px rgba(59,130,246,0.35);
+  }
+  .power-meter::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(125,211,252,0.30) 7px 9px, transparent 9px 16px);
+  }
+  .power-meter::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 45%; top: -45%;
+    background: linear-gradient(180deg, transparent, rgba(59,130,246,0.55), transparent);
+    animation: matrixSweep 2.6s linear infinite;
+  }
+  @keyframes matrixSweep { 0% { top: -45%; } 100% { top: 105%; } }
+  .power-meter .pm-redzone {
+    position: absolute; top: 0; left: 0; right: 0; height: 18%;
+    background: linear-gradient(180deg, rgba(239,68,68,0.95), rgba(239,68,68,0.15));
+    text-align: center;
+  }
+  .power-meter .pm-redzone span { color: #fff; font-weight: 800; font-size: 11px; text-shadow: 0 0 6px rgba(0,0,0,0.7); }
+  .power-meter .pm-marker {
+    position: absolute; left: 0; right: 0; bottom: 8%;
+    height: 14px; background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.9);
+    display: flex; align-items: center; justify-content: center;
+    transition: bottom 0.3s ease;
+  }
+  .power-meter .pm-marker span { color: #052e16; font-weight: 800; font-size: 8px; letter-spacing: 0.4px; }
+  @media (max-width: 640px) {
+    .chart-info-row { flex-direction: column; }
+    .info-panel { flex: none; width: auto; }
   }
 
   table {
@@ -719,7 +844,7 @@
               <select id="vacsMath">
                 <option value="overlay">Overlay Sim + Ref</option>
                 <option value="diff">Sim − Ref (Delta dB)</option>
-                <option value="sum">Sim + Ref (Coherent Sum)</option>
+                <option value="sum">Sim + Ref (Power Sum)</option>
               </select>
             </div>
           </div>
@@ -746,7 +871,8 @@
       <div>
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <div class="card">
+        <div class="chart-info-row">
+        <div class="card" id="mainPlotCard" style="flex:1;min-width:0;margin-bottom:0">
           <div class="plot-toolbar">
             <div class="pill-bar" id="plotModeBar">
               <button class="pill active" data-mode="spl">SPL (dB)</button>
@@ -754,6 +880,7 @@
               <button class="pill" data-mode="excursion">Excursion vs Xmax</button>
               <button class="pill" data-mode="impedance">Impedance |Z|</button>
               <button class="pill" data-mode="velocity">Air Velocity</button>
+              <button class="pill" data-mode="power">Power vs SPL</button>
               <button class="pill" data-mode="flare">Horn Flare</button>
               <button class="pill" data-mode="contour">2D Directivity Contour</button>
               <button class="pill" data-mode="polar">2D Polar Directivity</button>
@@ -783,13 +910,10 @@
             <button class="btn btn-sm btn-amber" id="btnJump3DPolar">Open 3D Polar View →</button>
           </div>
 
-          <!-- Sub-toolbar for 3D Polar Directivity (Plotly.js) -->
+          <!-- Sub-toolbar for 3D Polar Directivity (Plotly.js): single large plot box.
+               Frequency is controlled by the large slider bar inside the plot box. -->
           <div id="polar3dToolbar" class="sub-toolbar">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <div class="seg-group" id="polar3dModeToggle">
-                <button data-p3mode="breakdown" class="active">5-Frequency Beaming Breakdown</button>
-                <button data-p3mode="inspector">Single-Frequency 3D Inspector</button>
-              </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:5px;">
                 <span style="color:var(--muted);font-size:11px;">Range:</span>
                 <select id="polar3dDR" style="width:82px;padding:4px 6px;">
@@ -799,13 +923,9 @@
                 </select>
               </div>
               <label class="chk-row">
-                <input type="checkbox" id="polar3dWire" checked> Reference Sphere
+                <input type="checkbox" id="polar3dWire" checked> 1 m Hemisphere Arcs
               </label>
-            </div>
-            <div id="polar3dSliderWrap" style="display:none;align-items:center;gap:10px;flex:1;min-width:240px;max-width:440px;">
-              <span style="color:var(--muted);font-size:11px;white-space:nowrap;">Freq:</span>
-              <input type="range" id="polar3dFreqSlider" min="2" max="4.30103" step="0.01" value="3.69897" style="flex:1;">
-              <span id="polar3dFreqReadout" style="font-family:var(--mono);font-weight:700;color:var(--accent);min-width:74px;text-align:right;">5.0 kHz</span>
+              <span style="color:var(--muted);font-size:11px;font-family:var(--mono);">Drag to rotate · Scroll/pinch or modebar to zoom · Double-click resets</span>
             </div>
           </div>
 
@@ -817,62 +937,63 @@
             </div>
           </div>
 
-          <!-- 3D Polar Directivity Plotly Container -->
+          <!-- 3D Polar Directivity Plotly Container: single large plot box -->
           <div id="polar3dContainer">
-            <!-- 5-Frequency Breakdown Grid -->
-            <div id="polar3dGridWrap">
-              <div class="polar3d-grid">
-                <div class="polar3d-card">
-                  <div class="polar3d-card-hdr">
-                    <div class="f-title">f₁ = 100 Hz</div>
-                    <div class="f-sub">Omnidirectional</div>
-                  </div>
-                  <div id="p3d_0" class="polar3d-plot"></div>
-                </div>
-                <div class="polar3d-card">
-                  <div class="polar3d-card-hdr">
-                    <div class="f-title">f₂ = 1 kHz</div>
-                    <div class="f-sub">Slightly Directional</div>
-                  </div>
-                  <div id="p3d_1" class="polar3d-plot"></div>
-                </div>
-                <div class="polar3d-card">
-                  <div class="polar3d-card-hdr">
-                    <div class="f-title">f₃ = 5 kHz</div>
-                    <div class="f-sub">Moderate Beaming</div>
-                  </div>
-                  <div id="p3d_2" class="polar3d-plot"></div>
-                </div>
-                <div class="polar3d-card">
-                  <div class="polar3d-card-hdr">
-                    <div class="f-title">f₄ = 10 kHz</div>
-                    <div class="f-sub">Narrow Beaming</div>
-                  </div>
-                  <div id="p3d_3" class="polar3d-plot"></div>
-                </div>
-                <div class="polar3d-card">
-                  <div class="polar3d-card-hdr">
-                    <div class="f-title">f₅ = 20 kHz</div>
-                    <div class="f-sub">Sharp Beaming &amp; Lobes</div>
-                  </div>
-                  <div id="p3d_4" class="polar3d-plot"></div>
-                </div>
-              </div>
+            <!-- Large frequency slider bar (logarithmic, 100 Hz - 20 kHz) -->
+            <div class="polar3d-freqbar">
+              <span class="fb-label">Frequency</span>
+              <span class="fb-end">100 Hz</span>
+              <input type="range" id="polar3dFreqSlider" class="polar3d-freq-slider" min="2" max="4.30103" step="0.005" value="3.69897">
+              <span class="fb-end">20 kHz</span>
+              <span id="polar3dFreqReadout" class="fb-readout">5.0 kHz</span>
             </div>
 
-            <!-- Single-Frequency Inspector -->
-            <div id="polar3dInspectorWrap" style="display:none;">
-              <div id="p3d_single" class="polar3d-single-wrap"></div>
-            </div>
+            <div id="p3d_single" class="polar3d-single-wrap"></div>
 
             <!-- Shared Directivity Colorbar Legend -->
             <div class="colorbar-legend">
               <span id="p3dColorMin" style="color:#60a5fa;">-30 dB (Nulls / Off-Axis)</span>
               <div class="colorbar-grad"></div>
-              <span style="color:#f87171;">0 dB (Main Lobe Peak)</span>
+              <span id="p3dColorMax" style="color:#f87171;">0 dB (On-Axis @ 1 m)</span>
               <span id="p3dPhysicsMeta" style="color:var(--muted);">Effective Radiator Ø: —</span>
             </div>
+
+            <!-- 1 m hemisphere-arc coordinate key + on-axis reference level -->
+            <div style="margin-top:8px;padding:7px 10px;background:#0d131c;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:11px;color:var(--muted);">
+              <span id="p3dRefSplMeta" style="color:var(--text);font-weight:700;">On-axis @ 1 m: —</span>
+              <span> · Arcs at radius 1.0 = <b style="color:var(--text)">1 m from the basket mounting plane</b> · <span style="color:#38bdf8">Horizontal (XY)</span> &amp; <span style="color:#f59e0b">Vertical (XZ)</span> 180° semicircles through +X · Lobe shape follows directivity radius, but colours/labels are <b style="color:var(--text)">reversed: hottest at the source, falling outward to the 1 m tip</b> (hover shows the true per-direction @ 1 m level) · White rings are the −6/−12/−18/−24 dB displayed contours.</span>
+            </div>
           </div>
+        </div>
+
+        <!-- Universal data-info panel (all visualizer modes): chart left, data right -->
+        <aside id="universalInfoPanel" class="info-panel">
+          <div class="ip-title">DATA INFO</div>
+          <div class="knob-meter-row">
+          <svg id="gainKnobSvg" viewBox="0 0 180 190" style="height:auto;display:block;" role="img" aria-label="Gain knob">
+            <defs>
+              <radialGradient id="knobGrad" cx="35%" cy="30%" r="85%">
+                <stop offset="0%" stop-color="#e2e8f0"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#1f2937"/>
+              </radialGradient>
+            </defs>
+            <path class="smoke-wisp" d="M70 46 C64 36 76 30 70 19 C66 11 72 7 71 3" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="smoke-wisp d1" d="M90 44 C84 34 96 27 90 16 C86 8 92 5 91 3" fill="none" stroke="#a8b3c2" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="smoke-wisp d2" d="M110 46 C104 36 116 30 110 19 C106 11 112 7 111 3" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <g id="knobTicks"></g>
+            <circle cx="90" cy="112" r="50" fill="url(#knobGrad)" stroke="#ef4444" stroke-width="2"/>
+            <g id="gainKnobPointer" transform="rotate(135 90 112)"><line x1="90" y1="112" x2="90" y2="78" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></g>
+            <circle cx="90" cy="112" r="6" fill="#e6edf3"/>
+            <text x="90" y="182" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700" font-family="ui-monospace, monospace">GAIN · 110% → 11</text>
+          </svg>
+          <div class="power-meter" aria-hidden="true">
+            <div class="pm-redzone"><span>11</span></div>
+            <div id="powerMeterMarker" class="pm-marker"><span>POWER</span></div>
+          </div>
+          </div>
+          <div id="infoPanelRows" class="ip-rows"></div>
+          <div id="infoPanelStatus" class="ip-status">SAFE</div>
+          <div class="ip-turnup">PLEASE TURN UP YOUR SYSTEM</div>
+        </aside>
         </div>
       </div>
     </div>
@@ -1161,7 +1282,7 @@
     iso12: true,
     polarFreqs: [250, 1000, 3000, 8000],
     // 3D Polar Directivity (Plotly) state
-    polar3dMode: 'breakdown', // 'breakdown' | 'inspector'
+    polar3dMode: 'inspector', // single large 3D polar plot box (legacy state field)
     polar3dDR: 30,
     polar3dWire: true,
     polar3dFreq: 5000,
@@ -1219,14 +1340,48 @@
     }
   }
 
-  // Beranek/Olson radiation impedance for circular piston of area S in solid angle Omega
+  // Bessel J0(x): rational form for |x| < 8, Hankel asymptotic expansion beyond.
+  // (Validated against the exact integral representation to ~1e-8.)
+  function besselJ0(x) {
+    const ax = Math.abs(x);
+    if (ax < 8.0) {
+      const y = x * x;
+      const ans1 = 57568490574.0 + y * (-13362590354.0 + y * (651619640.7 + y * (-11214424.18 + y * (77392.33017 + y * (-184.9052456)))));
+      const ans2 = 57568490411.0 + y * (1029532985.0 + y * (9494680.718 + y * (59272.64853 + y * (267.8532712 + y))));
+      return ans1 / ans2;
+    }
+    // Hankel expansion (nu = 0): J0 ~ sqrt(2/(pi*x)) * [cos(w)*P - sin(w)*Q],
+    // w = x - pi/4, with a_k recurrence a_k = a_{k-1} * (-(2k-1)^2) / (8k).
+    let ak = 1, P = 1, Q = 0;
+    for (let k = 1; k <= 10; k++) {
+      ak *= (-(2 * k - 1) * (2 * k - 1)) / (8 * k);
+      const term = ak / Math.pow(ax, k);
+      if (k % 2 === 0) P += ((k / 2) % 2 === 0 ? 1 : -1) * term;
+      else Q += (((k - 1) / 2) % 2 === 0 ? 1 : -1) * term;
+    }
+    const w = ax - Math.PI / 4;
+    return Math.sqrt(2 / (Math.PI * ax)) * (Math.cos(w) * P - Math.sin(w) * Q);
+  }
+
+  // Struve function H1(z) via the Aarts-Janssen approximation:
+  //   H1(z) ~ 2/pi - J0(z) + (16/pi - 5) * sin(z)/z + (12 - 36/pi) * (1 - cos(z))/z^2
+  // (Validated against the exact integral representation to <1% for all z,
+  //  replacing the previous closed-form fit that diverged for ka >~ 1.5.)
+  function struveH1(z) {
+    if (Math.abs(z) < 1e-9) return 0;
+    return 2 / Math.PI - besselJ0(z)
+         + (16 / Math.PI - 5) * Math.sin(z) / z
+         + (12 - 36 / Math.PI) * (1 - Math.cos(z)) / (z * z);
+  }
+
+  // Beranek/Olson radiation impedance for circular piston of area S in solid angle Omega:
+  //   Zr = (rho*c/S) * scale * [ (1 - J1(2ka)/ka) + j * H1(2ka)/ka ]
   function radImpedance(k, S, solidAngleFactor) {
     const a = Math.sqrt(S / Math.PI);
     const ka = k * a;
     const scale = 2 / solidAngleFactor;
     const Rr = (RHO0 * C0 / S) * scale * (1 - besselJ1(2 * ka) / (ka || 1e-9));
-    const x2 = ka * ka;
-    const Xr = (RHO0 * C0 / S) * scale * ((8 / (3 * Math.PI)) * ka / Math.sqrt(1 + 0.48 * x2 + 0.05 * x2 * x2));
+    const Xr = (RHO0 * C0 / S) * scale * (struveH1(2 * ka) / (ka || 1e-9));
     return [Math.max(1e-6, Rr), Xr];
   }
 
@@ -1313,6 +1468,39 @@
     }
   }
 
+  // Flare-aware horn cutoff frequency (Hz), or null when the flare has no
+  // sharp Webster cutoff (conical / CD):
+  //  - exp:      fc = m*c/(4*pi), m = ln(S2/S1)/L (area flare constant)
+  //  - hypex:    Salmon transform gives fc = mr*c/(2*pi), where the radial
+  //              flare constant mr solves cosh(mr*L) + T*sinh(mr*L) = sqrt(S2/S1)
+  //              (reduces to the exp result at T=1)
+  //  - tractrix: conventional design frequency c/(2*pi*R_mouth)
+  function hornCutoffHz() {
+    const S1 = state.s1_cm2 * 1e-4, S2 = state.s2_cm2 * 1e-4;
+    const L = Math.max(0.05, state.l12_mm * 1e-3);
+    const ratio = Math.max(1.01, S2 / S1);
+    if (state.hornFlare === 'exp') {
+      const m = Math.log(ratio) / L;
+      return m * C0 / (4 * Math.PI);
+    }
+    if (state.hornFlare === 'hypex') {
+      const T = Math.max(0, Math.min(2, state.hypexT));
+      const target = Math.sqrt(ratio);
+      let lo = 0, hi = 20;
+      for (let i = 0; i < 48; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (Math.cosh(mid) + T * Math.sinh(mid) < target) lo = mid; else hi = mid;
+      }
+      const mr = (0.5 * (lo + hi)) / L;
+      return mr * C0 / (2 * Math.PI);
+    }
+    if (state.hornFlare === 'tractrix') {
+      const R2 = Math.sqrt(S2 / Math.PI);
+      return C0 / (2 * Math.PI * R2);
+    }
+    return null; // conical / CD: no sharp cutoff frequency
+  }
+
   // ==================== HYBRID LEM + BEM SOLVER ====================
   function buildFrequencies() {
     const freqs = [];
@@ -1341,6 +1529,25 @@
     return [mag * Math.cos(phase), mag * Math.sin(phase)];
   }
 
+  // Thiele-Small consistency: Fs, Vas, Sd, Qms, Qes and Re are treated as the
+  // primary parameter set and Bl is derived from Qes,
+  //   Bl = sqrt(ws * Mms * Re / Qes),
+  // so the solver curves, the sealed-Qtc KPI, the matcher and the DB table
+  // all use identical Qes/Qts. (Several listed Bl values disagree with their
+  // listed Qes; the derived Bl supersedes them in calculations and display.)
+  function effectiveQts(d) {
+    return (d.qms > 0 && d.qes > 0) ? (d.qms * d.qes) / (d.qms + d.qes) : d.qts;
+  }
+  function effectiveBl(d) {
+    const Sd = d.sd_cm2 * 1e-4;
+    const Vas = d.vas_l * 1e-3;
+    if (!(d.qes > 0 && d.re > 0 && Sd > 0 && Vas > 0 && d.fs > 0)) return d.bl;
+    const Cms = Vas / (RHO0 * C0 * C0 * Sd * Sd);
+    const ws = 2 * Math.PI * d.fs;
+    const Mms = 1 / (ws * ws * Cms);
+    return Math.sqrt(ws * Mms * d.re / d.qes);
+  }
+
   function solveSystem(angleOverride = null) {
     const d = state.drivers[state.driverIdx];
     const freqs = buildFrequencies();
@@ -1350,7 +1557,7 @@
     const ws = 2 * Math.PI * d.fs;
     const Mms = 1 / (ws * ws * Cms);
     const Rms = Math.sqrt(Mms / Cms) / d.qms;
-    const Bl = d.bl;
+    const Bl = effectiveBl(d);
     const Re = d.re + state.rg;
     const Le = d.le_mh * 1e-3;
     const Vdrive = Math.sqrt(state.power * d.re);
@@ -1368,7 +1575,12 @@
     const Cab = Vb / (RHO0 * C0 * C0);
     const wb = 2 * Math.PI * state.fb;
     const Map = 1 / (wb * wb * Cab);
-    const portLen_m = Math.max(0.01, (Map * Sp / RHO0) - 0.82 * Math.sqrt(Sp / Math.PI));
+    // Physical port length = effective length minus end correction.
+    // Leff = Map*S_total/rho; correction is 1.46*a per port (0.85 flanged +
+    // 0.61 unflanged) using the single-port equivalent radius a = sqrt(S1/pi),
+    // NOT the total-area radius.
+    const SpSingle = Sp / Math.max(1, state.portQty);
+    const portLen_m = Math.max(0.01, (Map * Sp / RHO0) - 1.46 * Math.sqrt(SpSingle / Math.PI));
 
     const Vf = Math.max(0.001, state.vf_l * 1e-3);
     const Caf = Vf / (RHO0 * C0 * C0);
@@ -1513,7 +1725,10 @@
         }
       }
 
-      const spaceGain = Math.sqrt(2 / state.solidAngle);
+      // p = j*w*rho*U / (Omega*r) with Omega = solidAngle*pi, r = 1 m.
+      // Written as spaceGain/(2*pi) relative to the half-space (2pi) form,
+      // the correct factor is 2/n (linear), not sqrt(2/n).
+      const spaceGain = 2 / state.solidAngle;
       let p1m = C.mul([0, w * RHO0 * spaceGain / (2 * Math.PI)], Urad);
 
       const effRad = (type === 'flh') ? Math.sqrt(S2 / Math.PI) : drvRad;
@@ -1562,15 +1777,39 @@
 
   function smoothArray(freqs, vals, octFrac) {
     if (!octFrac || octFrac <= 0) return vals.slice();
+    // Interpolate onto a fine log grid first (120 pts/octave): the solver
+    // grid itself is only ~21 pts/octave, coarser than a 1/12-octave
+    // window, which previously made 1/12 and 1/24 smoothing silent no-ops.
+    // Averaging is power-domain (energy), the standard for SPL smoothing.
+    const fMin = freqs[0], fMax = freqs[freqs.length - 1];
+    const ptsPerOct = 120;
+    const nFine = Math.max(2, Math.ceil(Math.log2(fMax / fMin) * ptsPerOct) + 1);
+    const fineF = new Float64Array(nFine);
+    const fineP = new Float64Array(nFine);
+    let seg = 0;
+    for (let i = 0; i < nFine; i++) {
+      const f = fMin * Math.pow(2, i / ptsPerOct);
+      fineF[i] = f;
+      if (f >= fMax) { fineP[i] = Math.pow(10, vals[vals.length - 1] / 10); continue; }
+      while (seg < freqs.length - 2 && freqs[seg + 1] < f) seg++;
+      const t = (Math.log(f) - Math.log(freqs[seg])) / ((Math.log(freqs[seg + 1]) - Math.log(freqs[seg])) || 1e-9);
+      const db = vals[seg] + t * (vals[seg + 1] - vals[seg]);
+      fineP[i] = Math.pow(10, db / 10);
+    }
     const halfFactor = Math.pow(2, 0.5 / octFrac);
-    return vals.map((_, i) => {
-      const f0 = freqs[i], fLo = f0 / halfFactor, fHi = f0 * halfFactor;
-      let sum = 0, cnt = 0;
-      for (let j = 0; j < freqs.length; j++) {
-        if (freqs[j] >= fLo && freqs[j] <= fHi) { sum += vals[j]; cnt++; }
-      }
-      return cnt ? sum / cnt : vals[i];
-    });
+    const out = new Array(freqs.length);
+    let lo = 0, hi = 0;
+    for (let i = 0; i < freqs.length; i++) {
+      const fLo = freqs[i] / halfFactor, fHi = freqs[i] * halfFactor;
+      while (lo < nFine && fineF[lo] < fLo) lo++;
+      if (hi < lo) hi = lo;
+      while (hi < nFine && fineF[hi] <= fHi) hi++;
+      let sum = 0;
+      for (let j = lo; j < hi; j++) sum += fineP[j];
+      const cnt = hi - lo;
+      out[i] = cnt ? 10 * Math.log10(sum / cnt) : vals[i];
+    }
+    return out;
   }
 
   function interpRef(f) {
@@ -1614,8 +1853,17 @@
    * Main radiation axis points along +X (theta = 0 at +X, theta = pi at -X).
    * Combines piston directivity 2*J1(ka*sin(theta))/(ka*sin(theta)) with realistic
    * baffle-step front-to-back attenuation and optional rectangular horn aspect ratio.
+   * Surface radius encodes normalized directivity level (r = 1 + relDB/DR,
+   * so the on-axis tip touches the 1 m arc at r = 1.0). Surface colour uses
+   * the REVERSED displayed level (user request): dispDb = refSplDB - DR - relDB,
+   * spanning refSplDB-DR .. refSplDB, so colour/labels are highest (red) at
+   * the source end and fall outward along the lobe to the 1 m tip (blue).
+   * Hover still reports the true per-direction level @ 1 m.
+   * (Classic polar-balloon convention: radius is level at the fixed 1 m
+   * measurement distance, not propagation distance.)
+   * Origin (0,0,0) is the centre of the speaker basket mounting plane.
    */
-  function build3DPolarTraces(freqHz, nTheta, nPhi, dynRangeDB, showWire) {
+  function build3DPolarTraces(freqHz, nTheta, nPhi, dynRangeDB, showWire, refSplDB = 0) {
     const a_eff = getEffectiveRadiatorRadius_m();
     // Scale ka gently for large woofers/horns so 100Hz..20kHz clearly exhibits all 5 stages
     const k = (2 * Math.PI * freqHz) / C0;
@@ -1624,7 +1872,7 @@
     const hornW_m = Math.max(0.05, state.hornW_mm * 1e-3);
     const hornH_m = Math.max(0.05, (state.s2_cm2 * 1e-4) / hornW_m);
 
-    const X = [], Y = [], Z = [], Cdb = [], hoverTxt = [];
+    const X = [], Y = [], Z = [], Cdb = [], hoverTxt = [], relGrid = [];
     const omniWeight = 1 / (1 + Math.pow(ka / 1.15, 2)); // 1 at low freq -> 0 at high freq
     const minLin = Math.pow(10, -dynRangeDB / 20);
 
@@ -1632,7 +1880,7 @@
       const th = (Math.PI * i) / nTheta; // 0 (front +X) to pi (rear -X)
       const sinTh = Math.sin(th);
       const cosTh = Math.cos(th);
-      const rowX = [], rowY = [], rowZ = [], rowC = [], rowH = [];
+      const rowX = [], rowY = [], rowZ = [], rowC = [], rowH = [], rowRel = [];
 
       for (let j = 0; j <= nPhi; j++) {
         const ph = (2 * Math.PI * j) / nPhi;
@@ -1670,10 +1918,16 @@
         rowX.push(r * cosTh);
         rowY.push(r * sinTh * Math.cos(ph));
         rowZ.push(r * sinTh * Math.sin(ph));
-        rowC.push(db);
-        rowH.push(`θ: ${(th*180/Math.PI).toFixed(0)}° | φ: ${(ph*180/Math.PI).toFixed(0)}°<br>Directivity: ${db.toFixed(1)} dB`);
+        // Displayed level is reversed along the lobe (user request): highest
+        // at the source/mounting plane, falling outward toward the 1 m tip.
+        // dispDb = refSpl - DR - db: on-axis tip (db=0) -> refSpl-DR (quiet,
+        // blue); rear/side floor (db=-DR) -> refSpl (hot, red) at the source.
+        const dispDb = refSplDB - dynRangeDB - db;
+        rowC.push(dispDb);
+        rowRel.push(db);
+        rowH.push(`θ: ${(th*180/Math.PI).toFixed(0)}° | φ: ${(ph*180/Math.PI).toFixed(0)}°<br>${dispDb.toFixed(1)} dB displayed · ${(db + refSplDB).toFixed(1)} dB @ 1 m in this direction (${db.toFixed(1)} dB rel. on-axis)`);
       }
-      X.push(rowX); Y.push(rowY); Z.push(rowZ); Cdb.push(rowC); hoverTxt.push(rowH);
+      X.push(rowX); Y.push(rowY); Z.push(rowZ); Cdb.push(rowC); hoverTxt.push(rowH); relGrid.push(rowRel);
     }
 
     const traces = [{
@@ -1681,8 +1935,8 @@
       x: X, y: Y, z: Z,
       surfacecolor: Cdb,
       colorscale: PLOTLY_COLORSCALE,
-      cmin: -dynRangeDB,
-      cmax: 0,
+      cmin: refSplDB - dynRangeDB,
+      cmax: refSplDB,
       showscale: false,
       text: hoverTxt,
       hoverinfo: 'text',
@@ -1691,6 +1945,9 @@
         y: { show: false },
         z: { show: false }
       },
+      // Slightly translucent so the loudspeaker source model at the
+      // origin remains visible inside the lobe.
+      opacity: 0.35,
       lighting: {
         ambient: 0.65,
         diffuse: 0.65,
@@ -1699,33 +1956,143 @@
       }
     }];
 
-    // Subtle translucent wireframe reference sphere at R = 1.0
-    if (showWire) {
-      const wx = [], wy = [], wz = [];
-      const steps = 36;
-      // 3 principal circles (XY, XZ, YZ) + 2 meridian rings
-      const addCircle = (fn) => {
-        for (let s = 0; s <= steps; s++) {
-          const a = (2 * Math.PI * s) / steps;
-          const p = fn(a);
-          wx.push(p[0]); wy.push(p[1]); wz.push(p[2]);
+    // IsodB contour rings on the lobe surface, labelled with the REVERSED
+    // displayed level (highest at the source end, falling outward to the
+    // 1 m tip): a ring traced at true relative level -lvl is labelled
+    // -(dynRangeDB-lvl) dB, matching the reversed colour mapping above.
+    // First crossing per azimuth ray from the front traces the main-lobe
+    // boundary; each ring is labelled at its top (+Z) point.
+    {
+      const lblX = [], lblY = [], lblZ = [], lblTxt = [];
+      const jTop = Math.round(nPhi / 4); // phi = 90 deg -> +Z (up)
+      for (const lvl of [6, 12, 18, 24]) {
+        if (lvl >= dynRangeDB) continue;
+        const xs = [], ys = [], zs = [];
+        let topPt = null, firstPt = null;
+        for (let j = 0; j < nPhi; j++) {
+          const ph = 2 * Math.PI * j / nPhi;
+          let pt = null;
+          for (let i = 0; i < nTheta; i++) {
+            const d0 = relGrid[i][j], d1 = relGrid[i + 1][j];
+            if (d0 >= -lvl && d1 < -lvl) {
+              const frac = (-lvl - d0) / ((d1 - d0) || -1e-9);
+              const thc = (i + frac) * (Math.PI / nTheta);
+              const rL = 1 - lvl / dynRangeDB; // surface radius at this dB (linear mapping)
+              pt = [rL * Math.cos(thc), rL * Math.sin(thc) * Math.cos(ph), rL * Math.sin(thc) * Math.sin(ph)];
+              break;
+            }
+          }
+          if (pt) {
+            xs.push(pt[0]); ys.push(pt[1]); zs.push(pt[2]);
+            if (!firstPt) firstPt = pt;
+            if (j === jTop) topPt = pt;
+          } else {
+            xs.push(null); ys.push(null); zs.push(null);
+          }
         }
-        wx.push(null); wy.push(null); wz.push(null);
-      };
-      addCircle(a => [Math.cos(a), Math.sin(a), 0]);
-      addCircle(a => [Math.cos(a), 0, Math.sin(a)]);
-      addCircle(a => [0, Math.cos(a), Math.sin(a)]);
-      addCircle(a => [Math.cos(a), Math.sin(a)*0.707, Math.sin(a)*0.707]);
-      addCircle(a => [Math.cos(a), Math.sin(a)*0.707, -Math.sin(a)*0.707]);
+        const firstIdx = xs.findIndex(v => v !== null);
+        if (firstIdx >= 0) {
+          xs.push(xs[firstIdx]); ys.push(ys[firstIdx]); zs.push(zs[firstIdx]); // close ring in phi
+          traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color: 'rgba(255,255,255,0.85)', width: 2 } });
+          const lp = topPt || firstPt;
+          lblX.push(lp[0] * 1.22); lblY.push(lp[1] * 1.22); lblZ.push(lp[2] * 1.22 + 0.02); lblTxt.push(`-${dynRangeDB - lvl} dB`);
+        }
+      }
+      if (lblTxt.length) {
+        traces.push({ type: 'scatter3d', mode: 'text', x: lblX, y: lblY, z: lblZ, text: lblTxt, textfont: { size: 12, color: '#ffffff', family: 'ui-monospace, monospace' }, hoverinfo: 'skip', showlegend: false });
+      }
+    }
 
-      traces.push({
-        type: 'scatter3d',
-        mode: 'lines',
-        x: wx, y: wy, z: wz,
-        line: { color: 'rgba(148, 163, 184, 0.22)', width: 1.2 },
-        hoverinfo: 'skip',
-        showlegend: false
-      });
+    // 1 m hemisphere-arc coordinate system (replaces XYZ box axes):
+    // 180-degree semicircles of radius 1.0 (= 1 m from the source) centred
+    // on the source, in the XY (horizontal) and XZ (vertical) planes
+    // containing the +X acoustic axis, plus the theta=90 deg circle that
+    // bounds the front hemisphere. (Rotated intermediate ribs were removed
+    // at user request — they made the scene too busy.)
+    if (showWire) {
+      const Rarc = 1.01;
+      const arcTrace = (phiDeg, color, width) => {
+        const phi = phiDeg * Math.PI / 180;
+        const xs = [], ys = [], zs = [];
+        for (let i = 0; i <= 60; i++) {
+          const al = (-90 + 3 * i) * Math.PI / 180; // -90..+90 through +X
+          xs.push(Rarc * Math.cos(al));
+          ys.push(Rarc * Math.sin(al) * Math.cos(phi));
+          zs.push(Rarc * Math.sin(al) * Math.sin(phi));
+        }
+        traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color, width } });
+      };
+      arcTrace(0, '#38bdf8', 4);   // horizontal plane XY
+      arcTrace(90, '#f59e0b', 4);  // vertical plane XZ
+      // theta = 90 deg boundary circle (YZ plane, x = 0)
+      {
+        const xs = [], ys = [], zs = [];
+        for (let i = 0; i <= 72; i++) {
+          const ph = 2 * Math.PI * i / 72;
+          xs.push(0); ys.push(Rarc * Math.cos(ph)); zs.push(Rarc * Math.sin(ph));
+        }
+        traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color: 'rgba(148,163,184,0.55)', width: 2 } });
+      }
+      // X axis line: source centre -> 1 m on-axis point (extended slightly past the arc)
+      traces.push({ type: 'scatter3d', mode: 'lines', x: [0, 1.18], y: [0, 0], z: [0, 0], hoverinfo: 'skip', showlegend: false, line: { color: '#e6edf3', width: 4 } });
+      // Loudspeaker driver at the source. Origin (0,0,0) is the centre of
+      // the speaker basket mounting plane (x = 0, the YZ plane): the rim
+      // front face is flush with that plane and the surround, cone, dust
+      // cap and magnet all sit behind it (x <= 0), so the 1 m arcs and the
+      // polar surface are measured from the mounting plane. Built as
+      // surfaces of revolution about X from profile curves, scaled by the
+      // effective radiator radius a_eff (1 plot unit = 1 m arc radius).
+      {
+        const aS = Math.max(0.16, Math.min(0.34, a_eff));
+        const ux = aS / 0.17; // axial depth scale relative to a typical driver
+        const revMesh = (profile, color) => {
+          const S = 36, xi = [], yi = [], zi = [], ii = [], jj = [], kk = [];
+          for (const [px, pr] of profile) {
+            for (let j = 0; j < S; j++) {
+              const t = 2 * Math.PI * j / S;
+              xi.push(px); yi.push(pr * Math.cos(t)); zi.push(pr * Math.sin(t));
+            }
+          }
+          for (let p = 0; p < profile.length - 1; p++) {
+            for (let j = 0; j < S; j++) {
+              const jn = (j + 1) % S;
+              const a0 = p * S + j, b0 = p * S + jn, c0 = (p + 1) * S + jn, d0 = (p + 1) * S + j;
+              ii.push(a0, a0); jj.push(b0, c0); kk.push(c0, d0);
+            }
+          }
+          traces.push({ type: 'mesh3d', x: xi, y: yi, z: zi, i: ii, j: jj, k: kk, color, hoverinfo: 'skip', showlegend: false, flatshading: false });
+        };
+        const fanMesh = (apex, rimX, rimR, color, flip) => {
+          const N = 28, xi = [apex], yi = [0], zi = [0], ii = [], jj = [], kk = [];
+          for (let i = 0; i < N; i++) {
+            const t = 2 * Math.PI * i / N;
+            xi.push(rimX); yi.push(rimR * Math.cos(t)); zi.push(rimR * Math.sin(t));
+          }
+          for (let i = 0; i < N; i++) {
+            const a = 1 + i, b = 1 + (i + 1) % N;
+            ii.push(0); if (flip) { jj.push(b); kk.push(a); } else { jj.push(a); kk.push(b); }
+          }
+          traces.push({ type: 'mesh3d', x: xi, y: yi, z: zi, i: ii, j: jj, k: kk, color, hoverinfo: 'skip', showlegend: false, flatshading: true });
+        };
+        fanMesh(0, 0, 1.25 * aS, '#334155', false);                    // basket mounting plane disc (x = 0)
+        revMesh([[0, 1.20 * aS], [-0.015 * ux, 1.06 * aS], [-0.03 * ux, 0.98 * aS]], '#94a3b8');                    // front rim / basket edge (flush at x=0)
+        revMesh([[-0.03 * ux, 0.98 * aS], [-0.005 * ux, 0.90 * aS], [-0.025 * ux, 0.82 * aS], [-0.05 * ux, 0.76 * aS]], '#1f2937'); // rolled surround (behind plane)
+        revMesh([[-0.05 * ux, 0.76 * aS], [-0.13 * ux, 0.34 * aS]], '#7d8ca3');                                     // cone
+        revMesh([[-0.24 * ux, 0.50 * aS], [-0.24 * ux, 0.62 * aS], [-0.16 * ux, 0.78 * aS], [-0.08 * ux, 1.05 * aS], [0, 1.20 * aS]], '#2b3644'); // basket back + magnet shell
+        fanMesh(-0.07 * ux, -0.13 * ux, 0.34 * aS, '#aebbcc', false);  // dust cap (recessed behind plane)
+        fanMesh(-0.24 * ux, -0.24 * ux, 0.50 * aS, '#2b3644', true);   // magnet rear cap (faces -X)
+      }
+      // Angle tick markers on the two principal arcs + source centre marker
+      {
+        const tx = [], ty = [], tz = [];
+        for (const adeg of [-60, -30, 0, 30, 60]) {
+          const al = adeg * Math.PI / 180;
+          tx.push(Rarc * Math.cos(al)); ty.push(Rarc * Math.sin(al)); tz.push(0);
+          tx.push(Rarc * Math.cos(al)); ty.push(0); tz.push(Rarc * Math.sin(al));
+        }
+        traces.push({ type: 'scatter3d', mode: 'markers', x: tx, y: ty, z: tz, hoverinfo: 'skip', showlegend: false, marker: { size: 4, color: '#e6edf3' } });
+        traces.push({ type: 'scatter3d', mode: 'markers', x: [0], y: [0], z: [0], hoverinfo: 'skip', showlegend: false, marker: { size: 6, color: '#ffffff' } });
+      }
     }
 
     return traces;
@@ -1741,60 +2108,91 @@
     const DR = state.polar3dDR;
     const wire = state.polar3dWire;
 
-    document.getElementById('p3dColorMin').textContent = `-${DR} dB (Nulls / Off-Axis)`;
     document.getElementById('p3dPhysicsMeta').textContent =
       `Effective Radiator Ø: ${fmt(lenToDisp(dia_mm))} ${uLen()} (${state.encType === 'flh' ? 'Horn Mouth S2' : 'Driver Cone Sd'})`;
 
-    const baseLayout = (compact) => ({
+    // Single large 3D polar scene. The standard XYZ box axes are hidden;
+    // the 1 m hemisphere arcs (build3DPolarTraces) are the coordinate
+    // system: radius 1.0 = 1 m from the source, +X = on-axis (0 deg).
+    // Camera starts front-oblique (looking roughly along +X) so the
+    // vertical/horizontal semicircles read clearly; rotate/zoom freely.
+    const ann = (x, y, z, text, ax, ay, color, size) => ({
+      x, y, z, xref: 'x', yref: 'y', zref: 'z', text,
+      ax: ax || 0, ay: ay || 0, showarrow: false, captureevents: false,
+      font: { size: size || 13, color: color || '#e6edf3', family: 'ui-monospace, monospace' }
+    });
+    const layout = {
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
-      margin: { l: 0, r: 0, t: 0, b: 0 },
+      showlegend: false,
+      margin: { l: 4, r: 4, t: 4, b: 4 },
       scene: {
         aspectmode: 'cube',
-        xaxis: { range: [-1.12, 1.12], visible: false },
-        yaxis: { range: [-1.12, 1.12], visible: false },
-        zaxis: { range: [-1.12, 1.12], visible: false },
-        camera: {
-          eye: compact ? { x: 1.35, y: 1.45, z: 0.85 } : { x: 1.45, y: 1.55, z: 0.9 }
-        },
-        bgcolor: 'rgba(0,0,0,0)'
+        xaxis: { range: [-1.22, 1.22], visible: false },
+        yaxis: { range: [-1.22, 1.22], visible: false },
+        zaxis: { range: [-1.22, 1.22], visible: false },
+        camera: { eye: { x: 1.25, y: 0.66, z: 0.4 } },
+        bgcolor: 'rgba(0,0,0,0)',
+        annotations: wire ? [
+          ann(1.02, 0, 0, '+X · 0° · 1 m', 0, 30, '#ffffff', 14),
+          ann(0, 0, 1.02, '+90° up', 30, 12, '#f59e0b'),
+          ann(0, 0, -1.02, '−90°', -8, 24, '#f59e0b'),
+          ann(0, 1.02, 0, '+90° side', 30, -16, '#38bdf8'),
+          ann(0, -1.02, 0, '−90° side', -36, 22, '#38bdf8'),
+          ann(0.866, 0, 0.5, '30°', 16, -14, '#fbbf24', 12),
+          ann(0.5, 0, 0.866, '60°', 14, -16, '#fbbf24', 12),
+          ann(0.866, 0, -0.5, '−30°', 16, 18, '#fbbf24', 12),
+          ann(0, 0, 0, 'SOURCE', -64, 36, '#ffffff', 13)
+        ] : []
       }
-    });
-
-    const config = {
-      responsive: true,
-      displayModeBar: false
     };
 
-    if (state.polar3dMode === 'breakdown') {
-      document.getElementById('polar3dGridWrap').style.display = 'block';
-      document.getElementById('polar3dInspectorWrap').style.display = 'none';
-      document.getElementById('polar3dSliderWrap').style.display = 'none';
+    // Zoom/rotate stay enabled: modebar (zoom3d/pan/orbit/reset), mouse-wheel
+    // and pinch zoom via scrollZoom, double-click resets the camera.
+    const config = {
+      responsive: true,
+      displayModeBar: true,
+      scrollZoom: true,
+      doubleClick: 'reset',
+      modeBarButtonsToRemove: ['toImage']
+    };
 
-      const stageFreqs = [100, 1000, 5000, 10000, 20000];
-      stageFreqs.forEach((f, idx) => {
-        const divId = `p3d_${idx}`;
-        const traces = build3DPolarTraces(f, 32, 36, DR, wire);
-        Plotly.react(divId, traces, baseLayout(true), config);
-      });
-    } else {
-      document.getElementById('polar3dGridWrap').style.display = 'none';
-      document.getElementById('polar3dInspectorWrap').style.display = 'block';
-      document.getElementById('polar3dSliderWrap').style.display = 'flex';
+    // Single large plot box driven by the large frequency slider.
+    const f = state.polar3dFreq;
+    const fLabel = f >= 1000 ? `${(f/1000).toFixed(2)} kHz` : `${Math.round(f)} Hz`;
+    document.getElementById('polar3dFreqReadout').textContent = fLabel;
 
-      const f = state.polar3dFreq;
-      const fLabel = f >= 1000 ? `${(f/1000).toFixed(2)} kHz` : `${Math.round(f)} Hz`;
-      document.getElementById('polar3dFreqReadout').textContent = fLabel;
-
-      const traces = build3DPolarTraces(f, 44, 48, DR, wire);
-      const lay = baseLayout(false);
-      lay.title = {
-        text: `3D Polar Radiation Pattern @ ${fLabel} (ka = ${((2*Math.PI*f/C0)*a_eff).toFixed(2)})`,
-        font: { color: '#e6edf3', size: 13, family: 'ui-monospace, monospace' },
-        y: 0.96
-      };
-      Plotly.react('p3d_single', traces, lay, { responsive: true, displayModeBar: true, modeBarButtonsToRemove: ['toImage'] });
+    // On-axis SPL at 1 m for the user's set power, from the same solver as
+    // the SPL plot: the surface is normalized to this level (radius 1.0 =
+    // the 1 m on-axis point = 0 dB reference), at the current enclosure,
+    // driver, spacing (solid angle) and power settings.
+    const sim0 = solveSystem(0);
+    let refSpl = sim0.spl[sim0.spl.length - 1];
+    if (f <= sim0.freqs[0]) refSpl = sim0.spl[0];
+    else if (f < sim0.freqs[sim0.freqs.length - 1]) {
+      for (let i = 0; i < sim0.freqs.length - 1; i++) {
+        if (f >= sim0.freqs[i] && f <= sim0.freqs[i + 1]) {
+          const t = (Math.log(f) - Math.log(sim0.freqs[i])) / (Math.log(sim0.freqs[i + 1]) - Math.log(sim0.freqs[i]));
+          refSpl = sim0.spl[i] + t * (sim0.spl[i + 1] - sim0.spl[i]);
+          break;
+        }
+      }
     }
+    const refEl = document.getElementById('p3dRefSplMeta');
+    if (refEl) refEl.textContent = `On-axis @ 1 m: ${refSpl.toFixed(1)} dB @ ${state.power} W · origin = basket mounting plane · colours = absolute SPL @ 1 m`;
+    // Colourbar ends in absolute power level: floor = refSpl - range, peak = refSpl (red, on-axis @1m).
+    const cMinEl = document.getElementById('p3dColorMin');
+    if (cMinEl) cMinEl.textContent = `${(refSpl - DR).toFixed(1)} dB @ 1 m (tip)`;
+    const cMaxEl = document.getElementById('p3dColorMax');
+    if (cMaxEl) cMaxEl.textContent = `${refSpl.toFixed(1)} dB (Source End)`;
+
+    const traces = build3DPolarTraces(f, 44, 48, DR, wire, refSpl);
+    layout.title = {
+      text: `3D Polar @ ${fLabel} · 1 m · ${state.power} W (ka = ${((2 * Math.PI * f / C0) * a_eff).toFixed(2)})`,
+      font: { color: '#e6edf3', size: 13, family: 'ui-monospace, monospace' },
+      y: 0.96
+    };
+    Plotly.react('p3d_single', traces, layout, config);
   }
 
   // ==================== WATERTIGHT MANIFOLD STL HORN THROAT BUILDER ====================
@@ -1845,18 +2243,22 @@
       tris.push([a, c, d]);
     };
 
+    // Winding: ring points run CCW around +x, so (ring-dir, axial) order
+    // gives outward normals on the outer wall, and (axial, ring-dir) gives
+    // bore-facing normals on the inner wall. (Previously reversed, which
+    // made normals point into the material and corrupted signed volume.)
     for (let i = 0; i < rings; i++) {
       const r0 = innerRings[i], r1 = innerRings[i+1];
       for (let j = 0; j < Ncirc; j++) {
         const jn = (j + 1) % Ncirc;
-        pushQuad(r0[j], r0[jn], r1[jn], r1[j]);
+        pushQuad(r0[j], r1[j], r1[jn], r0[jn]);
       }
     }
     for (let i = 0; i < rings; i++) {
       const r0 = outerRings[i], r1 = outerRings[i+1];
       for (let j = 0; j < Ncirc; j++) {
         const jn = (j + 1) % Ncirc;
-        pushQuad(r0[j], r1[j], r1[jn], r0[jn]);
+        pushQuad(r0[j], r0[jn], r1[jn], r1[j]);
       }
     }
     {
@@ -1873,17 +2275,21 @@
         pushQuad(ri[j], ri[jn], ro[jn], ro[j]);
       }
     } else {
-      const flRear = ringPoints(x0, wall + flangeM);
-      const flFront = ringPoints(x0, wall + flangeM).map(p => [flangeT, p[1], p[2]]);
-      const flInnerFront = ringPoints(x0, wall).map(p => [flangeT, p[1], p[2]]);
+      // Rear mounting flange behind the tube (local x in [-flangeT, 0]):
+      // a rim around an open bore of the throat cross-section, meeting the
+      // tube outer wall at x = 0. (Previously the flange overlapped the
+      // tube length, sealed the bore, and self-intersected.)
+      const flFront = ringPoints(x0, wall + flangeM); // offset ring at x = 0
+      const flBackOuter = flFront.map(p => [-flangeT, p[1], p[2]]);
+      const flBackInner = innerRings[0].map(p => [-flangeT, p[1], p[2]]);
       const ri0 = innerRings[0];
       const ro0 = outerRings[0];
       for (let j = 0; j < Ncirc; j++) {
         const jn = (j + 1) % Ncirc;
-        pushQuad(ri0[j], ri0[jn], flRear[jn], flRear[j]);
-        pushQuad(flRear[j], flFront[j], flFront[jn], flRear[jn]);
-        pushQuad(flInnerFront[j], flFront[j], flFront[jn], flInnerFront[jn]);
-        pushQuad(ro0[j], flInnerFront[j], flInnerFront[jn], ro0[jn]);
+        pushQuad(flBackInner[j], ri0[j], ri0[jn], flBackInner[jn]);        // bore through flange
+        pushQuad(flBackInner[j], flBackInner[jn], flBackOuter[jn], flBackOuter[j]); // rear face (-x)
+        pushQuad(flBackOuter[j], flBackOuter[jn], flFront[jn], flFront[j]); // flange rim (outward)
+        pushQuad(ro0[j], flFront[j], flFront[jn], ro0[jn]);                // front face (+x)
       }
     }
 
@@ -2029,6 +2435,7 @@
   // ==================== VACS CANVAS RENDERING ====================
   let lastSim = null;
   let hoverX = null, hoverY = null;
+  let powerKnobStart = null, powerKnobDone = false; // gain-knob spin-up animation (Power chart)
 
   function drawVACS() {
     const mode = state.plotMode;
@@ -2078,6 +2485,10 @@
       drawFlarePlot(ctx, W, H, pad, pw, ph);
       return;
     }
+    if (mode === 'power') {
+      drawPowerPlot(ctx, W, H, pad, pw, ph);
+      return;
+    }
 
     const sim = lastSim;
     const freqs = sim.freqs;
@@ -2098,10 +2509,22 @@
     }
 
     let yMin = 50, yMax = 125, yStep = 10, yUnit = 'dB', primary = smoothArray(freqs, sim.spl, state.smoothOct);
+    let refNormOffset = 0; // subtracted from raw ref dB when Normalize is on
     if (mode === 'spl' && state.normalize) {
       const pk = Math.max(...primary);
       primary = primary.map(v => v - pk);
       yMin = -40; yMax = 6; yStep = 6;
+      // Normalize the reference by its own peak too, so overlay/diff/sum
+      // operate in the same normalized domain (previously raw ~85 dB ref
+      // values were plotted on the -40..+6 normalized axis).
+      if (state.refCurve) {
+        let refPk = -Infinity;
+        for (let i = 0; i < freqs.length; i++) {
+          const rv = interpRef(freqs[i]);
+          if (rv !== null && rv > refPk) refPk = rv;
+        }
+        if (isFinite(refPk)) refNormOffset = refPk;
+      }
     } else if (mode === 'phase') {
       yMin = -180; yMax = 180; yStep = 60; yUnit = 'deg'; primary = sim.phase;
     } else if (mode === 'excursion') {
@@ -2115,6 +2538,27 @@
     } else if (mode === 'velocity') {
       yMin = 0; yMax = Math.max(35, Math.ceil(sim.maxVel / 5) * 5 + 5);
       yStep = yMax / 5; yUnit = 'm/s'; primary = sim.vel;
+    }
+
+    // Diff mode plots the true delta (sim - ref), so scale the axis to the
+    // delta range instead of the absolute SPL range (no hidden +90 offset).
+    if (mode === 'spl' && state.traceMath === 'diff' && state.refCurve) {
+      let dLo = Infinity, dHi = -Infinity;
+      for (let i = 0; i < freqs.length; i++) {
+        const rv = interpRef(freqs[i]);
+        if (rv === null) continue;
+        const dV = primary[i] - (rv - refNormOffset);
+        if (dV < dLo) dLo = dV;
+        if (dV > dHi) dHi = dV;
+      }
+      if (isFinite(dLo)) {
+        const span = Math.max(10, dHi - dLo);
+        yMin = Math.floor((dLo - span * 0.15) / 10) * 10;
+        yMax = Math.ceil((dHi + span * 0.15) / 10) * 10;
+        if (yMax - yMin < 20) { yMin -= 10; yMax += 10; }
+        yStep = (yMax - yMin) > 60 ? 10 : 5;
+        yUnit = 'dB Δ';
+      }
     }
 
     const yOfV = v => pad.t + ph - ((v - yMin) / (yMax - yMin || 1)) * ph;
@@ -2145,7 +2589,19 @@
       ctx.fillText('17 m/s (5% Mach Port Chuffing Limit)', pad.l + 8, yv - 5);
     }
 
-    if (mode === 'spl') {
+    if (mode === 'spl' && state.traceMath === 'diff' && state.refCurve) {
+      const y0 = yOfV(0);
+      if (y0 >= pad.t && y0 <= pad.t + ph) {
+        ctx.strokeStyle = '#a855f7'; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#a855f7'; ctx.textAlign = 'left';
+        ctx.fillText('0 dB Δ (sim = ref)', pad.l + 8, y0 - 5);
+      }
+    }
+
+    // Snapshots are absolute SPL traces; they are not plotted on the delta axis.
+    if (mode === 'spl' && !(state.traceMath === 'diff' && state.refCurve)) {
       for (const sn of state.snapshots) {
         if (!sn.visible) continue;
         const arr = smoothArray(freqs, sn.spl, state.smoothOct);
@@ -2165,10 +2621,11 @@
       ctx.beginPath();
       let started = false;
       for (let i = 0; i < freqs.length; i++) {
-        const rv = interpRef(freqs[i]);
-        if (rv === null) continue;
+        const rvRaw = interpRef(freqs[i]);
+        if (rvRaw === null) continue;
+        const rv = rvRaw - refNormOffset;
         let yVal = rv;
-        if (state.traceMath === 'diff') yVal = primary[i] - rv + 90;
+        if (state.traceMath === 'diff') yVal = primary[i] - rv;
         else if (state.traceMath === 'sum') yVal = 10 * Math.log10(Math.pow(10, primary[i]/10) + Math.pow(10, rv/10));
         const x = xOfF(freqs[i]), y = yOfV(yVal);
         if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
@@ -2176,14 +2633,20 @@
       ctx.stroke();
     }
 
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let i = 0; i < freqs.length; i++) {
-      const x = xOfF(freqs[i]), y = yOfV(primary[i]);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    // In Diff mode the purple delta curve is the trace; the absolute SPL
+    // curve would fall far outside the delta-scaled axis, so it is omitted.
+    if (!(mode === 'spl' && state.traceMath === 'diff' && state.refCurve)) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8; // universal neon curve glow
+      ctx.beginPath();
+      for (let i = 0; i < freqs.length; i++) {
+        const x = xOfF(freqs[i]), y = yOfV(primary[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
     }
-    ctx.stroke();
 
     if (mode === 'phase') {
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
@@ -2206,17 +2669,419 @@
         const d = Math.abs(freqs[i] - fCur);
         if (d < best) { best = d; idx = i; }
       }
-      const cx = xOfF(freqs[idx]), cy = yOfV(primary[idx]);
+      const isDiff = mode === 'spl' && state.traceMath === 'diff' && state.refCurve;
+      let dispVal = primary[idx], dispLabel = mode.toUpperCase();
+      if (isDiff) {
+        const rvH = interpRef(freqs[idx]);
+        if (rvH !== null) { dispVal = primary[idx] - (rvH - refNormOffset); dispLabel = 'DELTA'; }
+      }
+      const cx = xOfF(freqs[idx]), cy = yOfV(dispVal);
       ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
       document.getElementById('vacsReadout').innerHTML =
         `<span>Freq: <b>${freqs[idx].toFixed(1)} Hz</b></span>` +
-        `<span>${mode.toUpperCase()}: <b>${primary[idx].toFixed(2)} ${yUnit}</b></span>` +
+        `<span>${dispLabel}: <b>${dispVal.toFixed(2)} ${yUnit}</b></span>` +
         `<span>Impedance: <b>${sim.imp[idx].toFixed(1)} Ω</b></span>` +
         `<span>Excursion: <b>${fmt(lenToDisp(sim.exc[idx]))} ${uLen()}</b></span>` +
         `<span>Phase: <b>${sim.phase[idx].toFixed(0)}°</b></span>`;
+    }
+  }
+
+  // Power-level chart: SPL @ 1 m vs input power for the selected speaker and
+  // enclosure. Linear solver => SPL shifts +10 dB/decade with power while
+  // excursion and port/throat velocity scale as sqrt(P). Shows on-axis SPL
+  // at the 3D-polar slider frequency and the passband (80-200 Hz) level,
+  // with limit markers where excursion reaches Xmax, port velocity reaches
+  // 17 m/s, and the rated thermal power. Inside-graph zones (green max /
+  // red dynamic / black death), voice-coil position and smoke intensity are
+  // all derived live from those Thiele-Small + enclosure limits (Psafe /
+  // Pdeath), so they move with driver, box, tuning and alignment.
+  // Hover reads values at any power.
+  function drawPowerPlot(ctx, W, H, pad, pw, ph) {
+    const sim = lastSim;
+    const d = state.drivers[state.driverIdx];
+    const fSel = Math.max(15, Math.min(20000, state.polar3dFreq || 1000));
+    const fSelLabel = fSel >= 1000 ? `${(fSel/1000).toFixed(2)} kHz` : `${Math.round(fSel)} Hz`;
+    const interpAt = (arr) => {
+      if (fSel <= sim.freqs[0]) return arr[0];
+      for (let i = 0; i < sim.freqs.length - 1; i++) {
+        if (fSel >= sim.freqs[i] && fSel <= sim.freqs[i + 1]) {
+          const t = (Math.log(fSel) - Math.log(sim.freqs[i])) / (Math.log(sim.freqs[i + 1]) - Math.log(sim.freqs[i]));
+          return arr[i] + t * (arr[i + 1] - arr[i]);
+        }
+      }
+      return arr[arr.length - 1];
+    };
+    const splAtF = interpAt(sim.spl);
+    const Pcur = Math.max(0.01, state.power);
+    const Pmin = 0.1;
+    // Power axis runs to 30% above the speaker's stated maximum (rated) power.
+    const Pmax = Math.max(1.3 * d.pe, Pcur * 1.05, 100);
+    const plotW = pw; // full chart width; data info is the universal DOM panel right of the card
+    const splPassAt = P => sim.refLvl + 10 * Math.log10(P / Pcur);
+    const splFAt = P => splAtF + 10 * Math.log10(P / Pcur);
+    // Limits use PEAK excursion / port velocity over frequency (the binding
+    // constraints for this speaker+enclosure), scaled by sqrt(P/Pcur).
+    const Pexc = sim.maxExc > 1e-9 ? Pcur * Math.pow(d.xmax_mm / sim.maxExc, 2) : Infinity;
+    const Pvel = sim.maxVel > 1e-9 ? Pcur * Math.pow(17 / sim.maxVel, 2) : Infinity;
+    // Zone thresholds STRICTLY from the active driver's Thiele-Small set as
+    // solved through the current enclosure (sim = solveSystem at the current
+    // driver/box/tuning/alignment/spacing/power): Psafe is the highest power
+    // satisfying ALL of rated thermal Pe, peak excursion <= Xmax, and peak
+    // port/throat velocity <= 17 m/s. Pdeath is where the first binding
+    // mechanical limit is exceeded by 1.5x (excursion/velocity ~ sqrt(P), so
+    // 2.25x power), capped at the 130%-of-rated axis end. Changing driver,
+    // box volume/tuning, alignment or spacing moves every zone accordingly.
+    const Psafe = Math.min(d.pe, Pexc, Pvel);
+    const Pdeath = Math.min(1.3 * d.pe, 2.25 * Pexc, 2.25 * Pvel);
+
+    let yLo = Infinity, yHi = -Infinity;
+    for (const P of [Pmin, Pmax]) {
+      yLo = Math.min(yLo, splPassAt(P), splFAt(P));
+      yHi = Math.max(yHi, splPassAt(P), splFAt(P));
+    }
+    yLo = Math.floor((yLo - 4) / 10) * 10;
+    yHi = Math.ceil((yHi + 4) / 10) * 10;
+    if (yHi - yLo < 20) { yHi += 10; yLo -= 10; }
+    const yStep = (yHi - yLo) > 80 ? 20 : 10;
+
+    const xOfP = P => pad.l + (Math.log10(P) - Math.log10(Pmin)) / (Math.log10(Pmax) - Math.log10(Pmin)) * plotW;
+    const yOfS = s => pad.t + ph - ((s - yLo) / (yHi - yLo)) * ph;
+
+    // Inside-graph power journey (sketch): animated gradient from blue (low
+    // power, left) to black (death, right), with green = max power levels
+    // (around rated), red = dynamic power (above rated, 11 zone), black =
+    // death (far right, smoke). Outside axis marks/limit lines keep the
+    // current visual style; this gradient/zones are the inside treatment.
+    const xGreen0 = xOfP(Math.max(Pmin, 0.5 * Psafe));
+    const xGreen1 = xOfP(Math.min(Pmax, Psafe));
+    const xRed1 = xOfP(Math.min(Pmax, Pdeath));
+    const xRight = pad.l + plotW;
+    const grad = ctx.createLinearGradient(pad.l, 0, xRight, 0);
+    grad.addColorStop(0, 'rgba(29,78,216,0.38)');
+    grad.addColorStop(0.55, 'rgba(2,6,23,0.28)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.80)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(pad.l, pad.t, plotW, ph);
+    { // animated sweep highlight travelling left -> right (blue pulse)
+      const sweepC = pad.l + ((performance.now() / 1000 * 0.10) % 1) * (plotW + 240) - 120;
+      const sg = ctx.createLinearGradient(sweepC - 110, 0, sweepC + 110, 0);
+      sg.addColorStop(0, 'rgba(125,211,252,0)');
+      sg.addColorStop(0.5, 'rgba(125,211,252,0.20)');
+      sg.addColorStop(1, 'rgba(125,211,252,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(pad.l, pad.t, plotW, ph);
+    }
+    if (xGreen1 > xGreen0) { ctx.fillStyle = 'rgba(34,197,94,0.13)'; ctx.fillRect(xGreen0, pad.t, xGreen1 - xGreen0, ph); }
+    if (xRed1 > xGreen1) { ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.fillRect(xGreen1, pad.t, xRed1 - xGreen1, ph); }
+    if (xRight > xRed1) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(xRed1, pad.t, xRight - xRed1, ph); }
+
+    ctx.font = '10px ui-monospace, monospace';
+    // X grid: decade ticks on log power axis
+    ctx.textAlign = 'center';
+    for (const P of [0.1, 1, 10, 100, 1000, 10000, 100000]) {
+      if (P < Pmin || P > Pmax) continue;
+      const x = xOfP(P);
+      ctx.strokeStyle = '#1b232e'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#8b949e';
+      ctx.fillText(P >= 1000 ? (P / 1000) + 'k' : String(P), x, pad.t + ph + 16);
+    }
+    // End tick at 130% of rated power (axis maximum)
+    {
+      const xEnd = pad.l + plotW;
+      ctx.strokeStyle = '#1b232e';
+      ctx.beginPath(); ctx.moveTo(xEnd, pad.t); ctx.lineTo(xEnd, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#f87171'; ctx.textAlign = 'right';
+      ctx.fillText(`${Pmax >= 1000 ? (Pmax / 1000).toFixed(2) + 'k' : Math.round(Pmax)}`, xEnd, pad.t + ph + 16);
+      ctx.textAlign = 'center';
+    }
+    ctx.fillStyle = '#ef4444'; ctx.font = '700 13px ui-monospace, monospace';
+    ctx.shadowColor = 'rgba(239,68,68,0.8)'; ctx.shadowBlur = 8;
+    ctx.fillText('PLEASE TURN UP YOUR SYSTEM', pad.l + plotW / 2, pad.t + ph + 31);
+    ctx.shadowBlur = 0;
+    ctx.font = '10px ui-monospace, monospace';
+    // Y grid
+    ctx.textAlign = 'right';
+    for (let s = yLo; s <= yHi + 1e-9; s += yStep) {
+      const y = yOfS(s);
+      ctx.strokeStyle = '#1b232e';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + plotW, y); ctx.stroke();
+      ctx.fillStyle = '#8b949e';
+      ctx.fillText(String(Math.round(s)), pad.l - 8, y + 3);
+    }
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8b949e';
+    ctx.fillText('SPL @ 1 m (dB)', 0, 0);
+    ctx.restore();
+
+    // (Excursion shading superseded by the calculated green/red/black zones
+    // above: green ends at Psafe, which already includes the excursion limit.)
+
+    // Limit lines
+    const vLine = (P, color, dash, label) => {
+      if (!isFinite(P) || P < Pmin || P > Pmax) return;
+      const x = xOfP(P);
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      // Label rotated along the line (avoids neighbouring limit labels colliding)
+      ctx.save();
+      ctx.translate(x - 5, pad.t + ph - 12); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = color; ctx.font = '10px ui-monospace, monospace';
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    };
+    // Curves
+    const drawCurve = (fn, color, width, dash) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+      ctx.shadowColor = color; ctx.shadowBlur = 10; // aggressive neon glow
+      ctx.beginPath();
+      const NP = 140;
+      for (let i = 0; i <= NP; i++) {
+        const P = Math.pow(10, Math.log10(Pmin) + (Math.log10(Pmax) - Math.log10(Pmin)) * i / NP);
+        const x = xOfP(P), y = yOfS(fn(P));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+    };
+    drawCurve(splPassAt, '#38bdf8', 3, [7, 4]);
+    drawCurve(splFAt, '#f59e0b', 3.5, []);
+
+    // Limit lines drawn over the curves so their labels stay readable
+    vLine(Pexc, '#ef4444', [], `Xmax limit ${Pexc >= 1000 ? (Pexc/1000).toFixed(1) + 'k' : Pexc.toFixed(1)} W`);
+    vLine(Pvel, '#f59e0b', [5, 4], `17 m/s limit ${Pvel >= 1000 ? (Pvel/1000).toFixed(1) + 'k' : Pvel.toFixed(1)} W`);
+    vLine(d.pe, '#22c55e', [], `Rated ${d.pe} W`);
+
+    // Current setting marker
+    if (Pcur >= Pmin && Pcur <= Pmax) {
+      const xc = xOfP(Pcur);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      for (const fn of [splFAt, splPassAt]) {
+        ctx.fillStyle = '#e6edf3';
+        ctx.beginPath(); ctx.arc(xc, yOfS(fn(Pcur)), 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Animated inside-graph treatment (sketch): zone labels, travelling
+    // waveform rows coloured by zone, spinning voice coil with flashing 11
+    // in the red dynamic zone, and black/grey smoke rising from the death end.
+    {
+      const now = performance.now() / 1000;
+      const zoneLabel = (x, text, color) => {
+        ctx.save();
+        ctx.translate(x, pad.t + 84); ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'left'; ctx.fillStyle = color; ctx.font = '700 9px ui-monospace, monospace';
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      };
+      if (xGreen1 > xGreen0) zoneLabel((xGreen0 + xGreen1) / 2, 'MAX POWER', '#4ade80');
+      if (xRed1 > xGreen1) zoneLabel((xGreen1 + xRed1) / 2, 'DYNAMIC', '#f87171');
+      if (xRight > xRed1) zoneLabel((xRed1 + xRight) / 2, 'DEATH', '#e2e8f0');
+
+      // Waveform rows (voice-coil excursion traces), amplitude grows with power,
+      // colour follows the zone each segment is in. Outside the plot (left
+      // margin) they are plain standard grey lines; on crossing into the
+      // graph they ignite into glowing zone-coloured Matrix streams.
+      for (let row = 0; row < 3; row++) {
+        const amp = 5 + row * 4;
+        const y0 = pad.t + ph * (0.74 + row * 0.06);
+        let prevX = null, prevY = null, prevCol = null;
+        for (let x = pad.l - 18; x <= pad.l + plotW; x += 7) {
+          const grow = 0.35 + 0.65 * Math.max(0, (x - pad.l) / plotW);
+          const y = y0 + Math.sin(x * 0.045 - now * 5 + row * 1.3) * amp * grow;
+          const col = x < pad.l ? 'rgba(148,163,184,0.45)' : x < xGreen0 ? 'rgba(56,189,248,0.50)' : x < xGreen1 ? 'rgba(34,197,94,0.75)' : x < xRed1 ? 'rgba(239,68,68,0.85)' : 'rgba(148,163,184,0.90)';
+          if (prevX !== null && col === prevCol) {
+            ctx.strokeStyle = col; ctx.lineWidth = 2;
+            ctx.shadowColor = col; ctx.shadowBlur = prevX >= pad.l ? 6 : 0;
+            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(x, y); ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+          prevX = x; prevY = y; prevCol = col;
+        }
+      }
+
+      // Spinning voice coil centred in the red dynamic zone (geometric mean
+      // of Psafe..Pdeath for this driver/enclosure), flashing 11 above it.
+      {
+        const jig = Math.sin(now * 7) * (Pcur >= Psafe ? 3 : 1.5);
+        const cxC = Math.min(xOfP(Math.sqrt(Math.max(Psafe, 1) * Math.max(Pdeath, Psafe * 1.01))), pad.l + plotW - 48) + jig;
+        const cyC = pad.t + ph - 54;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(cxC - 34, cyC - 15, 68, 30); ctx.clip();
+        ctx.fillStyle = '#1f2937'; ctx.fillRect(cxC - 34, cyC - 15, 68, 30);
+        ctx.strokeStyle = 'rgba(239,68,68,0.9)'; ctx.lineWidth = 2.5;
+        for (let wx = cxC - 34 + ((now * 36) % 9); wx < cxC + 34; wx += 9) {
+          ctx.beginPath(); ctx.moveTo(wx, cyC - 15); ctx.lineTo(wx, cyC + 15); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+        ctx.strokeRect(cxC - 34, cyC - 15, 68, 30);
+        ctx.beginPath(); ctx.ellipse(cxC + 34, cyC, 8, 15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#111827'; ctx.fill(); ctx.stroke();
+        // orbiting highlight on the end cap (spin cue)
+        const oa = now * 3.2;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cxC + 34 + Math.cos(oa) * 6, cyC + Math.sin(oa) * 13, 3, 0, Math.PI * 2); ctx.fill();
+        // flashing 11 above the coil
+        ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(now * 3.2));
+        ctx.fillStyle = '#ef4444'; ctx.font = '800 20px ui-monospace, monospace';
+        ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12;
+        ctx.textAlign = 'center';
+        ctx.fillText('11', cxC, cyC - 24);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 8px ui-monospace, monospace';
+        ctx.fillText('VOICE COIL', cxC, cyC + 27);
+      }
+
+      // Black/grey smoke rising from the death zone (right edge); thicker
+      // the further the set power is pushed into/over the peak.
+      {
+        const smokeI = Pcur >= Pdeath ? 1 : Pcur >= Psafe ? 0.75 : 0.35;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) {
+          const sx = pad.l + plotW - 52 + i * 15;
+          const botY = pad.t + ph * 0.34, topY = pad.t + 10;
+          ctx.strokeStyle = `rgba(148,163,184,${(0.65 * smokeI).toFixed(2)})`;
+          ctx.beginPath();
+          for (let yy = 0; yy <= 1.0001; yy += 0.125) {
+            const y = botY + (topY - botY) * yy;
+            const x = sx + Math.sin(yy * 7 - now * 2.6 + i * 1.7) * 7 * yy + yy * 10;
+            if (yy === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // (Canvas-internal data panel removed: data info + gain knob now live in
+    // the universal DOM panel to the right of the chart card — see renderInfoPanel.)
+    if (false) {
+      const panelX = pad.l + plotW + 14;
+      const panelW = pw - plotW - 14;
+      const panelY = pad.t, panelH = ph;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(panelX, panelY, panelW, panelH);
+      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+      ctx.strokeRect(panelX, panelY, panelW, panelH);
+      const cxP = panelX + panelW / 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f87171'; ctx.font = '700 14px ui-monospace, monospace';
+      ctx.fillText('DATA INFO', cxP, panelY + 22);
+
+      // Gain knob: dial 0..11 (11 bold red at max, +135 deg), pointer spins
+      // two full turns + sweep and settles on 11 when this mode is entered.
+      const knobR = Math.max(28, Math.min(46, panelW * 0.30));
+      const kx = cxP, ky = panelY + 36 + knobR + 14;
+      for (let v = 0; v <= 11; v++) {
+        const phi = (-135 + v * (270 / 11)) * Math.PI / 180;
+        const dx = Math.sin(phi), dy = -Math.cos(phi);
+        const is11 = v === 11;
+        ctx.strokeStyle = is11 ? '#ef4444' : '#64748b';
+        ctx.lineWidth = is11 ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(kx + dx * knobR * 0.88, ky + dy * knobR * 0.88);
+        ctx.lineTo(kx + dx * knobR, ky + dy * knobR);
+        ctx.stroke();
+        ctx.fillStyle = is11 ? '#ef4444' : '#94a3b8';
+        ctx.font = is11 ? '700 15px ui-monospace, monospace' : '9px ui-monospace, monospace';
+        ctx.fillText(String(v), kx + dx * (knobR + 13), ky + dy * (knobR + 13) + 3);
+      }
+      const kg = ctx.createRadialGradient(kx - knobR * 0.35, ky - knobR * 0.35, knobR * 0.1, kx, ky, knobR);
+      kg.addColorStop(0, '#cbd5e1'); kg.addColorStop(0.55, '#64748b'); kg.addColorStop(1, '#1f2937');
+      ctx.fillStyle = kg;
+      ctx.beginPath(); ctx.arc(kx, ky, knobR * 0.84, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+      let prog = 1;
+      if (powerKnobStart !== null && !powerKnobDone) prog = Math.min(1, (performance.now() - powerKnobStart) / 2800);
+      const ease = 1 - Math.pow(1 - prog, 3);
+      const phiDeg = -135 + 990 * ease; // two full spins + sweep to max
+      const phi = phiDeg * Math.PI / 180;
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(kx, ky);
+      ctx.lineTo(kx + Math.sin(phi) * knobR * 0.72, ky - Math.cos(phi) * knobR * 0.72);
+      ctx.stroke(); ctx.lineCap = 'butt';
+      ctx.fillStyle = '#e6edf3';
+      ctx.beginPath(); ctx.arc(kx, ky, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f87171'; ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText('GAIN · 110% → 11', cxP, ky + knobR + 30);
+
+      const fmtW = P => !isFinite(P) ? '—' : (P >= 1000 ? (P / 1000).toFixed(2) + ' kW' : Math.round(P) + ' W');
+      const rows = [
+        ['Driver', `${d.brand} ${d.model}`.slice(0, 22)],
+        ['Rated (Pe)', `${d.pe} W`],
+        ['Set power', `${Pcur} W (${Math.round(Pcur / d.pe * 100)}%)`],
+        ['SPL @ ' + fSelLabel, `${splFAt(Pcur).toFixed(1)} dB`],
+        ['Passband', `${splPassAt(Pcur).toFixed(1)} dB`],
+        ['Peak excursion', `${fmt(lenToDisp(sim.maxExc))} ${uLen()} (${(sim.maxExc / d.xmax_mm * 100).toFixed(0)}%)`],
+        ['Peak port vel', `${sim.maxVel.toFixed(1)} m/s`],
+        ['Xmax limit', fmtW(Pexc)],
+        ['17 m/s limit', fmtW(Pvel)],
+        ['130% max', fmtW(Pmax)]
+      ];
+      let ry = ky + knobR + 48;
+      ctx.font = '10px ui-monospace, monospace';
+      for (const [lab, val] of rows) {
+        ctx.textAlign = 'left'; ctx.fillStyle = '#8b949e';
+        ctx.fillText(lab, panelX + 10, ry);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#e6edf3';
+        ctx.fillText(val, panelX + panelW - 10, ry);
+        ry += 15;
+      }
+      const over = Pcur > Pexc || Pcur > Pvel;
+      const overRated = Pcur > d.pe;
+      ctx.fillStyle = over ? '#7f1d1d' : overRated ? '#92400e' : '#14532d';
+      ctx.fillRect(panelX + 8, panelY + panelH - 34, panelW - 16, 24);
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 13px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(over ? 'OVER LIMIT' : overRated ? 'OVER RATED' : 'SAFE', cxP, panelY + panelH - 17);
+    }
+
+    // Title + legend (top-left, where the low-power ends of the curves leave room)
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 15px ui-monospace, monospace';
+    ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillText('Power Levels vs Input Power', pad.l + 8, pad.t + 18);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(pad.l + 8, pad.t + 24, 64, 3);
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(pad.l + 8, pad.t + 36, 22, 3);
+    ctx.fillStyle = '#e6edf3'; ctx.fillText(`On-axis @ ${fSelLabel} (3D polar freq)`, pad.l + 38, pad.t + 42);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(pad.l + 8, pad.t + 52, 22, 3);
+    ctx.fillStyle = '#e6edf3'; ctx.fillText('Passband SPL (80–200 Hz avg)', pad.l + 38, pad.t + 58);
+    ctx.fillStyle = '#8b949e'; ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText('White marker = current setting', pad.l + 8, pad.t + 74);
+
+    // Hover readout at cursor power
+    if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + plotW && hoverY >= pad.t && hoverY <= pad.t + ph) {
+      const P = Math.pow(10, Math.log10(Pmin) + ((hoverX - pad.l) / plotW) * (Math.log10(Pmax) - Math.log10(Pmin)));
+      const xc = xOfP(P);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, pad.t + ph); ctx.stroke();
+      const exc = sim.maxExc * Math.sqrt(P / Pcur);
+      const vel = sim.maxVel * Math.sqrt(P / Pcur);
+      const excPct = exc / d.xmax_mm * 100;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(xc, yOfS(splFAt(P)), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(xc, yOfS(splPassAt(P)), 4, 0, Math.PI * 2); ctx.fill();
+      const pTxt = P >= 1000 ? (P / 1000).toFixed(2) + ' kW' : P.toFixed(1) + ' W';
+      const status = excPct > 100
+        ? ' <span style="color:var(--red)"><b>Over Xmax</b></span>'
+        : ' <span style="color:var(--green)">Within Xmax</span>';
+      document.getElementById('vacsReadout').innerHTML =
+        `<span>P: <b>${pTxt}</b></span>` +
+        `<span>SPL @ ${fSelLabel}: <b>${splFAt(P).toFixed(1)} dB</b></span>` +
+        `<span>Passband: <b>${splPassAt(P).toFixed(1)} dB</b></span>` +
+        `<span>Peak excursion: <b>${fmt(lenToDisp(exc))} ${uLen()}</b> (${excPct.toFixed(0)}% Xmax)</span>` +
+        `<span>Peak port vel: <b>${vel.toFixed(1)} m/s</b></span>` + status;
     }
   }
 
@@ -2240,10 +3105,60 @@
     ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
     ctx.fillRect(xOf(sX0), pad.t, xOf(sX1) - xOf(sX0), ph);
 
+    // ---- Coordinate system: X = axial distance from throat, Y = height
+    // from the centreline (+-H(x)/2), both in the current display units.
+    const niceStep = (rangeDisp, intervals) => {
+      const raw = Math.max(1e-9, rangeDisp / intervals);
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      return (norm < 1.5 ? 1 : norm < 3.5 ? 2 : norm < 7.5 ? 5 : 10) * mag;
+    };
+    const tickStr = v => parseFloat(v.toFixed(2)).toString();
+    ctx.font = '10px ui-monospace, monospace';
+
+    // X axis ticks + vertical gridlines
+    const xStepDisp = niceStep(lenToDisp(L), 5);
+    const xMaxDisp = lenToDisp(L);
+    ctx.textAlign = 'center';
+    for (let k = 0; k * xStepDisp <= xMaxDisp + 1e-9; k++) {
+      const tickDisp = k * xStepDisp;
+      const x = xOf(Math.min(L, lenFromDisp(tickDisp)));
+      ctx.strokeStyle = '#1b232e'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#8b949e';
+      ctx.fillText(tickStr(tickDisp), x, pad.t + ph + 16);
+    }
+    ctx.fillStyle = '#8b949e';
+    ctx.fillText(`Axial distance x from throat (${uLen()})`, pad.l + pw / 2, pad.t + ph + 31);
+
+    // Y axis ticks + horizontal gridlines (symmetric about centreline)
+    const halfMaxDisp = lenToDisp(maxH * 0.5);
+    const yStepDisp = niceStep(halfMaxDisp, 4);
+    ctx.textAlign = 'right';
+    for (let k = 0; k * yStepDisp <= halfMaxDisp + 1e-9; k++) {
+      const tickDisp = k * yStepDisp;
+      const offPx = lenFromDisp(tickDisp) * 0.5 * scaleY;
+      for (const sgn of (k === 0 ? [0] : [1, -1])) {
+        const y = yMid - sgn * offPx;
+        ctx.strokeStyle = '#1b232e'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#8b949e';
+        ctx.fillText(sgn < 0 ? '-' + tickStr(tickDisp) : tickStr(tickDisp), pad.l - 8, y + 3);
+      }
+    }
+    // Rotated Y axis title
+    ctx.save();
+    ctx.translate(15, yMid); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8b949e';
+    ctx.fillText(`Height from centreline ±H/2 (${uLen()})`, 0, 0);
+    ctx.restore();
+
+    // Centreline (zero height)
     ctx.strokeStyle = '#30363d'; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(pad.l, yMid); ctx.lineTo(pad.l + pw, yMid); ctx.stroke();
     ctx.setLineDash([]);
 
+    // Flare profile (upper/lower walls)
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
     ctx.beginPath();
     for (let i = 0; i <= N; i++) {
@@ -2258,10 +3173,40 @@
     }
     ctx.stroke();
 
+    // Endpoint labels
+    ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#7dd3fc';
+    ctx.textAlign = 'left';
+    ctx.fillText('Throat', xOf(0) + 6, yMid - hs[0] * 0.5 * scaleY - 8);
+    ctx.textAlign = 'right';
+    ctx.fillText('Mouth', xOf(L) - 6, yMid - maxH * 0.5 * scaleY - 8);
+
     ctx.fillStyle = '#e6edf3'; ctx.font = '12px ui-monospace, monospace'; ctx.textAlign = 'left';
     ctx.fillText(`Flare: ${state.hornFlare.toUpperCase()}  |  L = ${fmt(lenToDisp(L))} ${uLen()}  |  Mouth H = ${fmt(lenToDisp(maxH))} ${uLen()}`, pad.l + 8, pad.t + 16);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText(`STL Throat Slice: ${fmt(lenToDisp(sX0))} → ${fmt(lenToDisp(sX1))} ${uLen()}`, pad.l + 8, pad.t + 34);
+
+    // Hover crosshair: axial position, local height H(x) and area S(x)
+    if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
+      const xm = ((hoverX - pad.l) / pw) * L;
+      let idx = 0, best = 1e18;
+      for (let i = 0; i <= N; i++) {
+        const dd = Math.abs(xs[i] - xm);
+        if (dd < best) { best = dd; idx = i; }
+      }
+      const cxp = xOf(xs[idx]);
+      const yTop = yMid - hs[idx] * 0.5 * scaleY;
+      const yBot = yMid + hs[idx] * 0.5 * scaleY;
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cxp, pad.t); ctx.lineTo(cxp, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(cxp, yTop, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cxp, yBot, 4, 0, Math.PI * 2); ctx.fill();
+      const areaDisp = areaToDisp(hornAreaAt(xs[idx] * 1e-3) * 1e4);
+      document.getElementById('vacsReadout').innerHTML =
+        `<span>x: <b>${fmt(lenToDisp(xs[idx]))} ${uLen()}</b> (${(xs[idx] / L * 100).toFixed(1)}% of L)</span>` +
+        `<span>H(x): <b>${fmt(lenToDisp(hs[idx]))} ${uLen()}</b></span>` +
+        `<span>S(x): <b>${fmt(areaDisp)} ${uArea()}</b></span>`;
+    }
   }
 
   // Color-Matched Symmetric -90° to +90° 2D Directivity Contour with Isobars & Colorbar
@@ -2646,6 +3591,103 @@
     document.getElementById('grpSlotH').style.display = (t !== 'sealed' && isSlot) ? 'grid' : 'none';
   }
 
+  // Universal data-info panel + gain knob (shown beside the chart card in
+  // every visualizer mode). The knob spins two full turns + sweep and
+  // settles on the bold red 11 whenever the mode/tab changes to the visualizer.
+  let knobTicksBuilt = false;
+  let knobSpinRunning = false;
+  function initGainKnob() {
+    if (knobTicksBuilt) return;
+    knobTicksBuilt = true;
+    const g = document.getElementById('knobTicks');
+    if (!g) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const cx = 90, cy = 112;
+    for (let v = 0; v <= 11; v++) {
+      const phi = (-135 + v * (270 / 11)) * Math.PI / 180;
+      const dx = Math.sin(phi), dy = -Math.cos(phi);
+      const is11 = v === 11;
+      const ln = document.createElementNS(NS, 'line');
+      ln.setAttribute('x1', (cx + dx * 44).toFixed(1)); ln.setAttribute('y1', (cy + dy * 44).toFixed(1));
+      ln.setAttribute('x2', (cx + dx * 52).toFixed(1)); ln.setAttribute('y2', (cy + dy * 52).toFixed(1));
+      ln.setAttribute('stroke', is11 ? '#ef4444' : '#64748b');
+      ln.setAttribute('stroke-width', is11 ? '3' : '1.5');
+      g.appendChild(ln);
+      const tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', (cx + dx * 64).toFixed(1));
+      tx.setAttribute('y', (cy + dy * 64 + 3).toFixed(1));
+      tx.setAttribute('text-anchor', 'middle');
+      tx.setAttribute('fill', is11 ? '#ef4444' : '#94a3b8');
+      tx.setAttribute('font-size', is11 ? '15' : '9');
+      if (is11) tx.setAttribute('font-weight', '700');
+      tx.setAttribute('font-family', 'ui-monospace, monospace');
+      tx.textContent = String(v);
+      g.appendChild(tx);
+    }
+  }
+  function spinGainKnob() {
+    if (knobSpinRunning) return;
+    const ptr = document.getElementById('gainKnobPointer');
+    if (!ptr) return;
+    knobSpinRunning = true;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 2400);
+      const ease = 1 - Math.pow(1 - t, 3);
+      ptr.setAttribute('transform', `rotate(${(-135 + 990 * ease).toFixed(1)} 90 112)`);
+      if (t < 1) requestAnimationFrame(step);
+      else { ptr.setAttribute('transform', 'rotate(135 90 112)'); knobSpinRunning = false; }
+    };
+    requestAnimationFrame(step);
+  }
+  function renderInfoPanel(sim) {
+    const wrap = document.getElementById('infoPanelRows');
+    if (!wrap || !sim) return;
+    const d = state.drivers[state.driverIdx];
+    const Pcur = Math.max(0.01, state.power);
+    const fSel = Math.max(15, Math.min(20000, state.polar3dFreq || 1000));
+    const fSelLabel = fSel >= 1000 ? `${(fSel/1000).toFixed(2)} kHz` : `${Math.round(fSel)} Hz`;
+    let splF = sim.spl[sim.spl.length - 1];
+    if (fSel <= sim.freqs[0]) splF = sim.spl[0];
+    else if (fSel < sim.freqs[sim.freqs.length - 1]) {
+      for (let i = 0; i < sim.freqs.length - 1; i++) {
+        if (fSel >= sim.freqs[i] && fSel <= sim.freqs[i + 1]) {
+          const t = (Math.log(fSel) - Math.log(sim.freqs[i])) / (Math.log(sim.freqs[i + 1]) - Math.log(sim.freqs[i]));
+          splF = sim.spl[i] + t * (sim.spl[i + 1] - sim.spl[i]);
+          break;
+        }
+      }
+    }
+    const Pexc = sim.maxExc > 1e-9 ? Pcur * Math.pow(d.xmax_mm / sim.maxExc, 2) : Infinity;
+    const Pvel = sim.maxVel > 1e-9 ? Pcur * Math.pow(17 / sim.maxVel, 2) : Infinity;
+    const fmtW = P => !isFinite(P) ? '—' : (P >= 1000 ? (P / 1000).toFixed(2) + ' kW' : Math.round(P) + ' W');
+    const isHorn = state.encType === 'flh' || state.encType === 'blh';
+    const rows = [
+      ['Driver', `${d.brand} ${d.model}`.slice(0, 24)],
+      ['Alignment', state.encType.toUpperCase()],
+      ['Rated (Pe)', `${d.pe} W`],
+      ['Set power', `${Pcur} W (${Math.round(Pcur / d.pe * 100)}%)`],
+      [`SPL @ ${fSelLabel}`, `${splF.toFixed(1)} dB`],
+      ['Passband', `${sim.refLvl.toFixed(1)} dB`],
+      ['F3', `${sim.f3.toFixed(1)} Hz`],
+      ['Peak excursion', `${fmt(lenToDisp(sim.maxExc))} ${uLen()} (${(sim.maxExc / d.xmax_mm * 100).toFixed(0)}%)`],
+      [isHorn ? 'Peak throat vel' : 'Peak port vel', `${sim.maxVel.toFixed(1)} m/s`],
+      ['Xmax limit', fmtW(Pexc)],
+      ['17 m/s limit', fmtW(Pvel)],
+      ['130% max', fmtW(1.3 * d.pe)]
+    ];
+    wrap.innerHTML = rows.map(([lab, val]) => `<div class="ip-row"><span class="ip-lab">${lab}</span><span class="ip-val">${val}</span></div>`).join('');
+    const marker = document.getElementById('powerMeterMarker');
+    if (marker) marker.style.bottom = `${Math.max(2, Math.min(80, Pcur / (1.3 * d.pe) * 100))}%`;
+    const st = document.getElementById('infoPanelStatus');
+    if (st) {
+      const over = Pcur > Pexc || Pcur > Pvel;
+      const overRated = Pcur > d.pe;
+      st.textContent = over ? 'OVER LIMIT' : overRated ? 'OVER RATED' : 'SAFE';
+      st.style.background = over ? '#7f1d1d' : overRated ? '#92400e' : '#14532d';
+    }
+  }
+
   function renderKPIs(sim) {
     const d = state.drivers[state.driverIdx];
     const excRatio = (sim.maxExc / d.xmax_mm) * 100;
@@ -2655,11 +3697,11 @@
     const extraLabel = isHorn ? 'Horn Cutoff Fc' : (state.encType === 'sealed' ? 'System Qtc' : 'Port Length');
     let extraVal = '';
     if (isHorn) {
-      const m = Math.log(Math.max(1.01, state.s2_cm2 / state.s1_cm2)) / (state.l12_mm * 1e-3);
-      extraVal = ((m * C0) / (4 * Math.PI)).toFixed(1) + ' Hz';
+      const fc = hornCutoffHz();
+      extraVal = fc ? fc.toFixed(1) + ' Hz' : '— none';
     } else if (state.encType === 'sealed') {
       const alpha = d.vas_l / Math.max(1, state.vb_l);
-      extraVal = (d.qts * Math.sqrt(1 + alpha)).toFixed(2);
+      extraVal = (effectiveQts(d) * Math.sqrt(1 + alpha)).toFixed(2);
     } else {
       extraVal = `${fmt(lenToDisp(sim.portLen_mm))} ${uLen()}`;
     }
@@ -2714,11 +3756,11 @@
       const ebp = d.fs / d.qes;
       let score = 100, note = '';
       if (t === 'sealed') {
-        const qtc = d.qts * Math.sqrt(1 + d.vas_l / volL);
+        const qtc = effectiveQts(d) * Math.sqrt(1 + d.vas_l / volL);
         score = Math.max(0, 100 - Math.abs(qtc - 0.707) * 140);
         note = `Qtc = ${qtc.toFixed(2)}`;
       } else {
-        const idealV = 20 * Math.pow(d.qts, 3.3) * d.vas_l;
+        const idealV = 20 * Math.pow(effectiveQts(d), 3.3) * d.vas_l;
         const volErr = Math.abs(Math.log2(volL / Math.max(1, idealV)));
         const fbErr = Math.abs(fb - d.fs) / d.fs;
         score = Math.max(0, 100 - volErr * 32 - fbErr * 35 + (ebp > 60 ? 6 : -10));
@@ -2730,7 +3772,7 @@
     let html = `<table><thead><tr><th>Rank</th><th>Driver</th><th>Fs</th><th>Qts</th><th>Vas (${uVol()})</th><th>Score</th><th>Alignment Notes</th><th></th></tr></thead><tbody>`;
     rows.forEach((r, i) => {
       const cls = r.score >= 75 ? 'badge-ok' : r.score >= 50 ? 'badge-warn' : 'badge-err';
-      html += `<tr><td>#${i+1}</td><td>${r.d.brand} ${r.d.model}</td><td>${r.d.fs} Hz</td><td>${r.d.qts}</td><td>${fmt(volToDisp(r.d.vas_l))}</td><td><span class="badge ${cls}">${r.score}%</span></td><td style="color:var(--muted)">${r.note}</td><td><button class="btn btn-sm" onclick="window.__selectDriver(${r.idx})">Load</button></td></tr>`;
+      html += `<tr><td>#${i+1}</td><td>${r.d.brand} ${r.d.model}</td><td>${r.d.fs} Hz</td><td>${effectiveQts(r.d).toFixed(3)}</td><td>${fmt(volToDisp(r.d.vas_l))}</td><td><span class="badge ${cls}">${r.score}%</span></td><td style="color:var(--muted)">${r.note}</td><td><button class="btn btn-sm" onclick="window.__selectDriver(${r.idx})">Load</button></td></tr>`;
     });
     html += `</tbody></table>`;
     document.getElementById('matcherTableWrap').innerHTML = html;
@@ -2740,11 +3782,11 @@
     const sel = document.getElementById('globalDriverSelect');
     sel.innerHTML = state.drivers.map((d, i) => `<option value="${i}" ${i===state.driverIdx?'selected':''}>${d.brand} — ${d.model}</option>`).join('');
 
-    let html = `<table><thead><tr><th>Brand &amp; Model</th><th>Fs</th><th>Re</th><th>Qts</th><th>Vas (${uVol()})</th><th>Sd (${uArea()})</th><th>Xmax (${uLen()})</th><th>Bl</th><th>Pe</th></tr></thead><tbody>`;
+    let html = `<table><thead><tr><th>Brand &amp; Model</th><th>Fs</th><th>Re</th><th>Qts</th><th>Vas (${uVol()})</th><th>Sd (${uArea()})</th><th>Xmax (${uLen()})</th><th>Bl (eff.)</th><th>Pe</th></tr></thead><tbody>`;
     state.drivers.forEach((d, i) => {
       html += `<tr style="cursor:pointer;${i===state.driverIdx?'background:rgba(56,189,248,0.12);':''}" onclick="window.__selectDriver(${i})">
-        <td><b>${d.brand}</b> ${d.model}</td><td>${d.fs}</td><td>${d.re}</td><td>${d.qts}</td>
-        <td>${fmt(volToDisp(d.vas_l))}</td><td>${fmt(areaToDisp(d.sd_cm2))}</td><td>${fmt(lenToDisp(d.xmax_mm))}</td><td>${d.bl}</td><td>${d.pe}W</td>
+        <td><b>${d.brand}</b> ${d.model}</td><td>${d.fs}</td><td>${d.re}</td><td>${effectiveQts(d).toFixed(3)}</td>
+        <td>${fmt(volToDisp(d.vas_l))}</td><td>${fmt(areaToDisp(d.sd_cm2))}</td><td>${fmt(lenToDisp(d.xmax_mm))}</td><td>${effectiveBl(d).toFixed(1)}</td><td>${d.pe}W</td>
       </tr>`;
     });
     html += `</tbody></table>`;
@@ -2775,6 +3817,7 @@
     updateVisibility();
     lastSim = solveSystem();
     renderKPIs(lastSim);
+    renderInfoPanel(lastSim);
     drawVACS();
     drawCAD();
     renderCADTables();
@@ -2843,12 +3886,32 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
+  let powerAnimRunning = false;
+  function ensurePowerAnimation() {
+    if (powerAnimRunning) return;
+    const tabEl = document.getElementById('tab-sim');
+    if (!tabEl || !tabEl.classList.contains('active')) return;
+    powerAnimRunning = true;
+    let lastDraw = 0;
+    const step = (now) => {
+      if (state.plotMode !== 'power' || !document.getElementById('tab-sim').classList.contains('active')) {
+        powerAnimRunning = false;
+        return;
+      }
+      if (now - lastDraw >= 33) { lastDraw = now; drawVACS(); }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function setPlotMode(mode) {
     state.plotMode = mode;
     document.querySelectorAll('#plotModeBar button').forEach(b => {
       b.classList.toggle('active', b.dataset.mode === mode);
     });
     drawVACS();
+    spinGainKnob(); // universal gain-knob spin-up to 11 on every mode change
+    if (mode === 'power') ensurePowerAnimation();
   }
 
   // ==================== EVENT BINDINGS ====================
@@ -2863,6 +3926,7 @@
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
       refreshAll();
+      if (btn.dataset.tab === 'sim') { spinGainKnob(); if (state.plotMode === 'power') ensurePowerAnimation(); }
     });
   });
 
@@ -2904,15 +3968,8 @@
     });
   });
 
-  // 3D Polar Directivity Controls
-  document.querySelectorAll('#polar3dModeToggle button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#polar3dModeToggle button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.polar3dMode = btn.dataset.p3mode;
-      render3DPolarDirectivity();
-    });
-  });
+  // 3D Polar Directivity Controls (single large plot box; frequency via the
+  // large slider bar in the plot box, arc overlay + range in the sub-toolbar)
   document.getElementById('polar3dDR').addEventListener('change', e => {
     state.polar3dDR = parseInt(e.target.value, 10);
     render3DPolarDirectivity();
@@ -2966,7 +4023,7 @@
   bind('inRg', el => state.rg = Math.max(0, parseFloat(el.value) || 0));
 
   bind('hornFlare', el => state.hornFlare = el.value);
-  bind('inHypexT', el => state.hypexT = Math.max(0, Math.min(2, parseFloat(el.value) || 0.7)));
+  bind('inHypexT', el => { const v = parseFloat(el.value); state.hypexT = Math.max(0, Math.min(2, isNaN(v) ? 0.7 : v)); });
   bind('inS1', el => state.s1_cm2 = Math.max(5, areaFromDisp(parseFloat(el.value) || 200)));
   bind('inS2', el => state.s2_cm2 = Math.max(20, areaFromDisp(parseFloat(el.value) || 2000)));
   bind('inL12', el => state.l12_mm = Math.max(50, lenFromDisp(parseFloat(el.value) || 800)));
@@ -3161,21 +4218,29 @@
     toast(`Added ${drv.brand} ${drv.model} to database.`);
   });
 
-  fetch('drivers.csv').then(r => r.ok ? r.text() : null).then(txt => {
-    if (!txt) return;
-    const parsed = parseCSVText(txt);
-    if (parsed.length) {
-      state.drivers = parsed;
-      state.driverIdx = 0;
-      refreshAll();
-    }
-  }).catch(() => {});
+  // Auto-load a sibling drivers.csv when served over http(s) / in-app preview.
+  // Skipped on plain file:// pages, where browsers block fetch() of local
+  // files (net::ERR_FAILED / CORS) — built-in defaults are used instead, and
+  // a CSV can still be loaded via the "Import drivers.csv" file picker.
+  if (location.protocol !== 'file:') {
+    fetch('drivers.csv').then(r => r.ok ? r.text() : null).then(txt => {
+      if (!txt) return;
+      const parsed = parseCSVText(txt);
+      if (parsed.length) {
+        state.drivers = parsed;
+        state.driverIdx = 0;
+        refreshAll();
+      }
+    }).catch(() => {});
+  }
 
   window.addEventListener('resize', () => { drawVACS(); drawCAD(); });
 
   // Initial boot
   syncInputsFromState();
+  initGainKnob();
   refreshAll();
+  spinGainKnob();
 })();
 </script>
 </body>
