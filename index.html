@@ -4555,15 +4555,15 @@ Pmax = 600 W</textarea>
       model: document.getElementById('admIngModel').value.trim() || 'Model',
       sizeIn: parseFloat(document.getElementById('admIngSize').value) || 12,
       type: 'Subwoofer', coil: 'D2', mfg: 'Brand-Engineered', subtier: '',
-      Fs: pick(/ (?:fs|fo|f0)\s*[:=]\s*([\d.]+)/i),
-      Qms: pick(/ qms\s*[:=]\s*([\d.]+)/i),
-      Qes: pick(/ qes\s*[:=]\s*([\d.]+)/i),
-      Vas: pick(/ vas\s*[:=]\s*([\d.]+)/i),
-      Sd: pick(/ sd\s*[:=]\s*([\d.]+)/i),
-      Re: pick(/ (?:revc|re|dcr)\s*[:=]\s*([\d.]+)/i),
-      Le: pick(/ (?:levc|le)\s*[:=]\s*([\d.]+)/i),
-      Xmax: pick(/ xmax\s*[:=]\s*([\d.]+)/i),
-      Pmax: pick(/ (?:pmax|pe|rms)\s*[:=]\s*([\d.]+)/i)
+      Fs: pick(/(?:fs|fo|f0)\s*[:=]\s*([\d.]+)/i),
+      Qms: pick(/qms\s*[:=]\s*([\d.]+)/i),
+      Qes: pick(/qes\s*[:=]\s*([\d.]+)/i),
+      Vas: pick(/vas\s*[:=]\s*([\d.]+)/i),
+      Sd: pick(/sd\s*[:=]\s*([\d.]+)/i),
+      Re: pick(/(?:revc|re|dcr)\s*[:=]\s*([\d.]+)/i),
+      Le: pick(/(?:levc|le)\s*[:=]\s*([\d.]+)/i),
+      Xmax: pick(/xmax\s*[:=]\s*([\d.]+)/i),
+      Pmax: pick(/(?:pmax|pe|rms)\s*[:=]\s*([\d.]+)/i)
     });
     admState.pendingIngest = solved;
     document.getElementById('btnAdmCommitIngest').disabled = false;
