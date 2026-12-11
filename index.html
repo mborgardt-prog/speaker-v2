@@ -7,7 +7,9 @@
 <!-- Plotly.js CDN for interactive 3D Polar Directivity surface plots -->
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
-  :root {
+  /* ==================== UNIVERSAL PALETTE COLOR ENGINE ==================== */
+  :root,
+  [data-palette="transducerlab"] {
     --bg: #0d1117;
     --bg2: #161b22;
     --bg3: #1f2630;
@@ -21,9 +23,116 @@
     --yellow: #eab308;
     --blue: #3b82f6;
     --purple: #a855f7;
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --glow-accent: rgba(56, 189, 248, 0.35);
+    --glow-card: rgba(220, 38, 38, 0.18);
+    --card-border-accent: #7f1d1d;
+    --header-bg: #161b22;
+    --plot-bg: #090d12;
   }
+
+  [data-palette="tailwind-slate"] {
+    --bg: #0a0e16;
+    --bg2: #101724;
+    --bg3: #162032;
+    --border: #1f2d44;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #00e5ff;
+    --accent2: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #facc15;
+    --blue: #38bdf8;
+    --purple: #c084fc;
+    --glow-accent: rgba(0, 229, 255, 0.30);
+    --glow-card: rgba(0, 229, 255, 0.10);
+    --card-border-accent: #1f2d44;
+    --header-bg: #101724;
+    --plot-bg: #080c14;
+  }
+
+  [data-palette="tron"] {
+    --bg: #030711;
+    --bg2: #071124;
+    --bg3: #0c1d38;
+    --border: #133b66;
+    --text: #e0f7ff;
+    --muted: #67b7dc;
+    --accent: #00f0ff;
+    --accent2: #ff9e00;
+    --green: #00ff9d;
+    --red: #ff2a6d;
+    --yellow: #ffe600;
+    --blue: #2979ff;
+    --purple: #d946ef;
+    --glow-accent: rgba(0, 240, 255, 0.50);
+    --glow-card: rgba(0, 240, 255, 0.18);
+    --card-border-accent: #00c8ff;
+    --header-bg: #050c1a;
+    --plot-bg: #02050c;
+  }
+
+  [data-palette="tron"] .card {
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.08), inset 0 0 1px rgba(0, 240, 255, 0.25);
+  }
+
+  [data-palette="tron"] header,
+  [data-palette="tron"] nav.tabs {
+    background: var(--header-bg);
+    border-color: var(--border);
+  }
+
+  [data-palette="tron"] .canvas-wrap {
+    background: var(--plot-bg);
+    box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.10);
+  }
+
+  .admin-only-hidden {
+    display: none !important;
+  }
+
+  .admin-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 12px var(--glow-accent);
+  }
+
+  .admin-grid-2 {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 1020px) {
+    .admin-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .prov-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .prov-measured { border-color: rgba(34,197,94,0.45); color: var(--green); background: rgba(34,197,94,0.12); }
+  .prov-derived  { border-color: rgba(56,189,248,0.45); color: var(--accent); background: rgba(56,189,248,0.12); }
+  .prov-flagged  { border-color: rgba(245,158,11,0.55); color: var(--accent2); background: rgba(245,158,11,0.14); }
+  .prov-pending  { border-color: var(--border); color: var(--muted); background: var(--bg); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
@@ -631,7 +740,7 @@
 <header>
   <div class="brand">
     <h1>TransducerLab</h1>
-    <span class="tag">LEM + BEM • VACS 3D Polar • STL/DXF</span>
+    <span id="adminUnlockTag" class="tag" title="Admin Access: Click 3x or press Ctrl+Shift+A or use #admin" style="cursor:pointer;">LEM + BEM • VACS 3D Polar • STL/DXF</span>
   </div>
   <div class="top-controls">
     <div style="display:flex;align-items:center;gap:6px;">
@@ -646,6 +755,12 @@
       <button data-prec="1" class="active">0.0</button>
       <button data-prec="2">0.00</button>
     </div>
+    <div class="seg-group" id="paletteToggle" title="Universal Site Color Palette">
+      <button data-palette="transducerlab" class="active">Lab Dark</button>
+      <button data-palette="tailwind-slate">Tailwind Slate</button>
+      <button data-palette="tron">Tron Grid</button>
+    </div>
+    <button class="btn btn-sm admin-only-hidden" id="btnLockAdmin" title="Hide Admin Datasheet Engine">Lock Admin</button>
   </div>
 </header>
 
@@ -654,6 +769,7 @@
   <button data-tab="cad">3D Wireframe, STL Throat &amp; Cut Sheet</button>
   <button data-tab="matcher">Reverse Box-to-Driver</button>
   <button data-tab="db">Driver Database (CSV)</button>
+  <button data-tab="admin-engine" id="tabBtnAdminEngine" class="admin-only-hidden">Admin: Datasheet Engine</button>
 </nav>
 
 <main>
@@ -1194,6 +1310,136 @@
       </div>
     </div>
   </section>
+
+  <!-- ==================== HIDDEN ADMIN: DATASHEET ENGINE ==================== -->
+  <section id="tab-admin-engine" class="tab-pane">
+    <div class="admin-subbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge badge-warn">ADMIN MODE</span>
+        <b style="font-family:var(--mono);">TransducerLab // Datasheet Engine</b>
+        <span id="admDriverCountBadge" style="color:var(--muted);font-family:var(--mono);font-size:11px;">14 Seed Drivers</span>
+      </div>
+      <div class="pill-bar" id="admSubTabBar">
+        <button class="pill active" data-adm-tab="explorer">1. Database Explorer</button>
+        <button class="pill" data-adm-tab="ingest">2. Ingest &amp; T/S Extrapolator</button>
+        <button class="pill" data-adm-tab="bridge">3. Bridge &amp; 100k Schema</button>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn btn-sm btn-amber" id="btnAdmBench10k">+10k Scale Benchmark</button>
+        <button class="btn btn-sm" id="btnAdmReset">Reset Seed DB</button>
+        <button class="btn btn-sm btn-green" id="btnAdmPushToSim">Sync Selected to Sim</button>
+      </div>
+    </div>
+
+    <!-- Sub-view 1: Database Explorer -->
+    <div id="admView-explorer" class="admin-grid-2">
+      <div>
+        <div class="card">
+          <h2>Explorer Filters</h2>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Search Model / Brand / Company</label>
+            <input type="text" id="admSearchInput" placeholder="e.g. SM10, JL Audio, Scan-Speak...">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Company</label>
+              <select id="admFilterCompany"><option value="">All Companies</option></select>
+            </div>
+            <div class="field">
+              <label>Audit Status</label>
+              <select id="admFilterAudit">
+                <option value="">All</option>
+                <option value="PASS">PASS</option>
+                <option value="WARN">WARN</option>
+                <option value="FAIL">FAIL</option>
+              </select>
+            </div>
+          </div>
+          <label class="chk-row">
+            <input type="checkbox" id="admHideOverseas" checked> Hide Overseas Sub-Tier Suppliers
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Driver Catalog (<span id="admFilteredCount">0</span>)</h2>
+          <div class="scroll-table" id="admDriverListWrap" style="max-height:460px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span id="admInspTitle">Continuous Specification Sheet</span>
+          <span class="btn-row" style="margin:0;">
+            <button class="btn btn-sm" id="btnAdmToggleFull">Full Sheet (+ Advanced)</button>
+            <button class="btn btn-sm" id="btnAdmHidePending">Hide Pending: OFF</button>
+          </span>
+        </h2>
+        <div id="admInspectorWrap"></div>
+      </div>
+    </div>
+
+    <!-- Sub-view 2: Ingest & T/S Extrapolator -->
+    <div id="admView-ingest" class="admin-grid-2" style="display:none;">
+      <div class="card">
+        <h2>Raw Datasheet Ingest</h2>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-sm" data-sample="leap">Sample: OnCore LEAP</button>
+          <button class="btn btn-sm" data-sample="klippel">Sample: Klippel LPM</button>
+          <button class="btn btn-sm" data-sample="minimal">Sample: Minimal</button>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Company</label><input type="text" id="admIngCompany" value="OnCore Audio"></div>
+          <div class="field"><label>Brand</label><input type="text" id="admIngBrand" value="OnCore"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Model</label><input type="text" id="admIngModel" value="SM12 D2"></div>
+          <div class="field"><label>Nominal Size (in)</label><input type="number" id="admIngSize" value="12" step="0.25"></div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Raw Datasheet Text (Fs, Qms, Qes, Vas, Sd, Re, Le, Xmax, Pmax)</label>
+          <textarea id="admIngRawText" rows="9">Fo = 25.4 Hz
+Qms = 4.92
+Qes = 0.44
+Vas = 78.4 L
+Sd = 510 cm2
+Revc = 0.85 Ohm
+Levc = 159.15 mH
+Xmax = 16.5 mm
+Pmax = 600 W</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnAdmRunIngest">Extrapolate &amp; Audit</button>
+          <button class="btn btn-green" id="btnAdmCommitIngest" disabled>Commit to Catalog</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Extrapolated &amp; Audited Sheet Preview</h2>
+        <div id="admIngestPreviewWrap"><div style="color:var(--muted);">Click "Extrapolate &amp; Audit" to compute derived parameters and audit flags.</div></div>
+      </div>
+    </div>
+
+    <!-- Sub-view 3: Bridge & 100k Schema -->
+    <div id="admView-bridge" class="card" style="display:none;">
+      <h2>TransducerLab Bridge, SQLite 100k Schema &amp; CSV Export</h2>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-sm btn-primary" id="btnAdmExportBasicCSV">Download drivers_basic.csv</button>
+        <button class="btn btn-sm btn-green" id="btnAdmExportFullCSV">Download drivers_full.csv</button>
+        <button class="btn btn-sm" id="btnAdmDownloadSQL">Download schema.sql</button>
+      </div>
+      <div class="form-row">
+        <div>
+          <h3>SQLite 100k+ Schema (schema.sql)</h3>
+          <pre id="admSqlPre" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-family:var(--mono);font-size:11px;max-height:300px;overflow:auto;"></pre>
+        </div>
+        <div>
+          <h3>TransducerLab JS Bridge API</h3>
+          <pre id="admBridgePre" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-family:var(--mono);font-size:11px;max-height:300px;overflow:auto;"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <div class="toast" id="toast"></div>
@@ -3957,6 +4203,405 @@
   initGainKnob();
   refreshAll();
   spinGainKnob();
+
+  // ==================== UNIVERSAL PALETTE SWITCHER ====================
+  function applyPalette(pal) {
+    const allowed = ['transducerlab', 'tailwind-slate', 'tron'];
+    const chosen = allowed.includes(pal) ? pal : 'transducerlab';
+    document.documentElement.setAttribute('data-palette', chosen);
+    document.body.setAttribute('data-palette', chosen);
+    try { localStorage.setItem('tl_universal_palette', chosen); } catch (e) {}
+    document.querySelectorAll('#paletteToggle button').forEach(b => {
+      b.classList.toggle('active', b.dataset.palette === chosen);
+    });
+    drawVACS();
+    drawCAD();
+  }
+
+  document.querySelectorAll('#paletteToggle button').forEach(btn => {
+    btn.addEventListener('click', () => applyPalette(btn.dataset.palette));
+  });
+
+  // ==================== HIDDEN ADMIN DATASHEET ENGINE ====================
+  const ADM_RHO0 = 1.184, ADM_C = 343.2, ADM_RHOC2 = ADM_RHO0 * ADM_C * ADM_C;
+  const admState = {
+    unlocked: false,
+    subTab: 'explorer',
+    fullSheet: true,
+    hidePending: false,
+    bench10k: false,
+    selectedId: 'oncore_sm10_d2',
+    pendingIngest: null,
+    seedDrivers: [
+      { id:'oncore_sm10_d2', company:'OnCore Audio', brand:'OnCore', model:'SM10 D2', sizeIn:10, type:'Subwoofer', coil:'D2', mfg:'Brand-Engineered', subtier:'Asia-Pacific Motor Sub-Tier', Znom:1, Re:0.81, Fs:26.71, Qms:2.9257, Qes:0.31, Qts:0.2803, Vas:62.03, Sd:408, Cms:216.765, Mmd:131.264, Mms:136, BL:10.6257, Le:159.155, Xmax:15.0, Xmech:24.0, Pmax:500, Pdyn:700 },
+      { id:'oncore_sm10_d4', company:'OnCore Audio', brand:'OnCore', model:'SM10 D4', sizeIn:10, type:'Subwoofer', coil:'D4', mfg:'Brand-Engineered', subtier:'Asia-Pacific Motor Sub-Tier', Znom:2, Re:1.533, Fs:27.66, Qms:4.685, Qes:0.48, Qts:0.435, Vas:51.239, Sd:408, Cms:260.89, Mmd:143.2, Mms:152.677, BL:6.694, Le:159.15, Xmax:15.0, Xmech:24.0, Pmax:500, Pdyn:700 },
+      { id:'jl_10w7ae_3', company:'JL Audio (Garmin)', brand:'JL Audio', model:'10W7AE-3', sizeIn:10, type:'Subwoofer', coil:'SVC', mfg:'In-House / OEM', subtier:'', Znom:3, Re:2.75, Fs:30.6, Qms:7.647, Qes:0.514, Qts:0.482, Vas:36.0, Sd:374, Le:1.85, Xmax:23.0, Xmech:34.0, Pmax:750, Pdyn:1500 },
+      { id:'id_idmax12_v4_d2', company:'Image Dynamics', brand:'Image Dynamics', model:'IDMAX12 V.4 D2', sizeIn:12, type:'Subwoofer', coil:'D2', mfg:'Brand-Engineered', subtier:'Overseas Motor Sub-Tier', Znom:4, Re:3.60, Fs:24.8, Qms:5.12, Qes:0.34, Qts:0.319, Vas:76.5, Sd:495, Le:1.92, Xmax:24.9, Xmech:36.0, Pmax:1000, Pdyn:1800 },
+      { id:'dayton_rss315ho_44', company:'Parts Express', brand:'Dayton Audio', model:'RSS315HO-44', sizeIn:12, type:'Subwoofer', coil:'D4', mfg:'House Brand', subtier:'Overseas ODM', Znom:2, Re:1.85, Fs:27.6, Qms:3.92, Qes:0.46, Qts:0.412, Vas:48.2, Sd:491, Le:0.96, Xmax:12.3, Xmech:20.0, Pmax:700, Pdyn:1400 },
+      { id:'scanspeak_26w_4867t00', company:'Scan-Speak A/S', brand:'Scan-Speak', model:'26W/4867T00', sizeIn:10, type:'Subwoofer', coil:'SVC', mfg:'In-House / OEM', subtier:'', Znom:4, Re:3.10, Fs:21.5, Qms:4.50, Qes:0.35, Qts:0.325, Vas:141.0, Sd:352, Le:0.48, L2:0.36, R2:3.4, Xmax:9.0, Xmech:18.0, Pmax:150, Pdyn:300 },
+      { id:'bc_18tbx100_8', company:'B&C Speakers', brand:'B&C Speakers', model:'18TBX100-8', sizeIn:18, type:'Pro Subwoofer', coil:'SVC', mfg:'In-House / OEM', subtier:'', Znom:8, Re:5.10, Fs:33.0, Qms:7.40, Qes:0.37, Qts:0.352, Vas:205.0, Sd:1210, Le:2.25, L2:1.42, R2:8.6, Xmax:9.0, Xmech:20.0, Pmax:1200, Pdyn:2400 }
+    ],
+    extraDrivers: [],
+    benchPool: []
+  };
+
+  function admSolve(raw) {
+    const d = { ...raw };
+    const prov = {}, eqs = {}, flags = {};
+    let status = 'PASS';
+    for (const [k, v] of Object.entries(d)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) prov[k] = 'MEASURED';
+    }
+    const derive = (k, val, eq) => {
+      if ((d[k] === undefined || d[k] === null || !Number.isFinite(d[k])) && Number.isFinite(val) && val > 0) {
+        d[k] = val; prov[k] = 'DERIVED'; eqs[k] = eq;
+      }
+    };
+    for (let p = 0; p < 5; p++) {
+      if (d.Qms && d.Qes && !d.Qts) derive('Qts', (d.Qms * d.Qes) / (d.Qms + d.Qes), 'Qts = (Qms × Qes) / (Qms + Qes)');
+      if (d.Fs && d.Qes && !d.EBP) derive('EBP', d.Fs / d.Qes, 'EBP = Fs / Qes');
+      if (d.Sd && d.Vas && !d.Cms) derive('Cms', ((d.Vas * 1e-3) / (ADM_RHOC2 * Math.pow(d.Sd * 1e-4, 2))) * 1e6, 'Cms = Vas / (ρ₀·c²·Sd²)');
+      if (d.Sd && !d.Mmr) derive('Mmr', ((16 / 3) * ADM_RHO0 * Math.pow(Math.sqrt((d.Sd * 1e-4) / Math.PI), 3)) * 1000, 'Mmr = (16/3)·ρ₀·a³');
+      if (d.Fs && d.Cms && !d.Mms) derive('Mms', (1 / (Math.pow(2 * Math.PI * d.Fs, 2) * (d.Cms * 1e-6))) * 1000, 'Mms = 1 / ((2π·Fs)²·Cms)');
+      if (d.Mms && d.Mmr && !d.Mmd && d.Mms > d.Mmr) derive('Mmd', d.Mms - d.Mmr, 'Mmd = Mms − Mmr');
+      if (d.Fs && d.Mms && d.Re && d.Qes && !d.BL) derive('BL', Math.sqrt((2 * Math.PI * d.Fs * (d.Mms * 1e-3) * d.Re) / d.Qes), 'BL = √((2π·Fs·Mms·Re)/Qes)');
+      if (d.BL && d.Re && !d.BL2_Re) derive('BL2_Re', (d.BL * d.BL) / d.Re, 'BL² / Re');
+      if (d.Fs && d.Vas && d.Qes && !d.eta0) derive('eta0', ((4 * Math.PI * Math.PI / Math.pow(ADM_C, 3)) * (Math.pow(d.Fs, 3) * (d.Vas * 1e-3) / d.Qes)) * 100, 'η₀ = (4π²/c³)·(Fs³·Vas/Qes)');
+      if (d.eta0 && !d.SPL_1W) derive('SPL_1W', 112.1 + 10 * Math.log10(d.eta0 / 100), '112.1 + 10·log₁₀(η₀)');
+      if (d.SPL_1W && d.Re && !d.SPL_2p83V) derive('SPL_2p83V', d.SPL_1W + 10 * Math.log10(8 / d.Re), 'SPL_1W + 10·log₁₀(8/Re)');
+      if (d.Sd && d.Xmax && !d.Vd) derive('Vd', d.Sd * (d.Xmax * 0.1), 'Vd = Sd × Xmax');
+    }
+    if (typeof d.Le === 'number' && d.Le > 15.0) {
+      prov.Le = 'FLAGGED';
+      flags.Le = `Le = ${d.Le} mH > 15 mH (likely µH printed as mH, ~${(d.Le / 1000).toFixed(3)} mH)`;
+      status = 'WARN';
+    }
+    if (prov.Qms === 'MEASURED' && prov.Qes === 'MEASURED' && prov.Qts === 'MEASURED') {
+      const cQ = (d.Qms * d.Qes) / (d.Qms + d.Qes);
+      if (Math.abs(d.Qts - cQ) / cQ > 0.05) {
+        prov.Qts = 'FLAGGED';
+        flags.Qts = `Published Qts ${d.Qts} differs >5% from computed ${cQ.toFixed(4)}`;
+        status = 'FAIL';
+      }
+    }
+    d._prov = prov; d._eqs = eqs; d._flags = flags; d._status = status;
+    return d;
+  }
+
+  function admAllDrivers() {
+    const base = admState.extraDrivers.concat(admState.seedDrivers).map(admSolve);
+    return admState.bench10k ? base.concat(admState.benchPool) : base;
+  }
+
+  function renderAdminUI() {
+    if (!admState.unlocked) return;
+    const all = admAllDrivers();
+    document.getElementById('admDriverCountBadge').textContent = `${all.length.toLocaleString()} Drivers in Engine`;
+
+    // Populate company filter
+    const compSel = document.getElementById('admFilterCompany');
+    const prevC = compSel.value;
+    const comps = [...new Set(all.map(x => x.company))].sort();
+    compSel.innerHTML = '<option value="">All Companies</option>' + comps.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (comps.includes(prevC)) compSel.value = prevC;
+
+    const q = (document.getElementById('admSearchInput').value || '').trim().toLowerCase();
+    const fComp = compSel.value;
+    const fAud = document.getElementById('admFilterAudit').value;
+    const hideOv = document.getElementById('admHideOverseas').checked;
+
+    const list = all.filter(d => {
+      if (fComp && d.company !== fComp) return false;
+      if (fAud && d._status !== fAud) return false;
+      if (hideOv && d.subtier && d.subtier.toLowerCase().includes('overseas')) return false;
+      if (q) {
+        const hay = `${d.company} ${d.brand} ${d.model} ${d.type}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('admFilteredCount').textContent = list.length.toLocaleString();
+    const sel = list.find(x => x.id === admState.selectedId) || list[0] || all[0];
+    if (sel) admState.selectedId = sel.id;
+
+    document.getElementById('admDriverListWrap').innerHTML = `<table><thead><tr><th>Brand / Model</th><th>Fs</th><th>Qts</th><th>Vas</th><th>Audit</th></tr></thead><tbody>` +
+      list.slice(0, 120).map(d => `<tr style="cursor:pointer;${d.id===admState.selectedId?'background:rgba(56,189,248,0.14);':''}" onclick="window.__admSelect('${d.id}')">
+        <td><b>${d.brand}</b> ${d.model}<div style="font-size:10px;color:var(--muted)">${d.company}</div></td>
+        <td>${(d.Fs||0).toFixed(1)}</td><td>${(d.Qts||0).toFixed(3)}</td><td>${fmt(volToDisp(d.Vas||0))} ${uVol()}</td>
+        <td><span class="badge ${d._status==='PASS'?'badge-ok':d._status==='WARN'?'badge-warn':'badge-err'}">${d._status}</span></td>
+      </tr>`).join('') + `</tbody></table>`;
+
+    renderAdminSheet(sel, 'admInspectorWrap');
+  }
+
+  function renderAdminSheet(d, targetId) {
+    if (!d) return;
+    document.getElementById('admInspTitle').textContent = `${d.brand} — ${d.model} (${d._status})`;
+    const coreRows = [
+      ['Znom', 'Nominal Impedance', d.Znom ? `${d.Znom} Ω` : '—'],
+      ['Re', 'DC Resistance', d.Re ? `${d.Re.toFixed(3)} Ω` : '—'],
+      ['Fs', 'Free-Air Resonance', d.Fs ? `${d.Fs.toFixed(2)} Hz` : '—'],
+      ['Qms', 'Mechanical Q', d.Qms ? d.Qms.toFixed(4) : '—'],
+      ['Qes', 'Electrical Q', d.Qes ? d.Qes.toFixed(4) : '—'],
+      ['Qts', 'Total Q', d.Qts ? d.Qts.toFixed(4) : '—'],
+      ['EBP', 'Fs / Qes', d.EBP ? `${d.EBP.toFixed(1)} Hz` : '—'],
+      ['Vas', 'Equivalent Compliance Vol', d.Vas ? `${fmt(volToDisp(d.Vas))} ${uVol()}` : '—'],
+      ['Sd', 'Effective Piston Area', d.Sd ? `${fmt(areaToDisp(d.Sd))} ${uArea()}` : '—'],
+      ['Xmax', 'One-Way Linear Excursion', d.Xmax ? `±${fmt(lenToDisp(d.Xmax))} ${uLen()}` : '—'],
+      ['Pmax', 'Continuous RMS Power', d.Pmax ? `${d.Pmax} W` : '—']
+    ];
+    const advRows = [
+      ['Mms', 'Total Moving Mass', d.Mms ? `${d.Mms.toFixed(2)} g` : '—'],
+      ['Mmd', 'Diaphragm Mass', d.Mmd ? `${d.Mmd.toFixed(2)} g` : '—'],
+      ['Mmr', 'Radiation Mass', d.Mmr ? `${d.Mmr.toFixed(2)} g` : '—'],
+      ['Cms', 'Compliance', d.Cms ? `${d.Cms.toFixed(2)} µm/N` : '—'],
+      ['BL', 'Force Factor', d.BL ? `${d.BL.toFixed(3)} T·m` : '—'],
+      ['BL²/Re', 'Motor Factor', d.BL2_Re ? `${d.BL2_Re.toFixed(2)} N²/W` : '—'],
+      ['η₀', 'Reference Efficiency', d.eta0 ? `${d.eta0.toFixed(3)} %` : '—'],
+      ['SPL_1W', 'Sensitivity (1W/1m)', d.SPL_1W ? `${d.SPL_1W.toFixed(2)} dB` : '—'],
+      ['Vd', 'Peak Air Displacement', d.Vd ? `${d.Vd.toFixed(1)} cm³` : '—'],
+      ['Le', 'Voice Coil Inductance', d.Le ? `${d.Le.toFixed(3)} mH` : '—'],
+      ['Pdyn', 'Dynamic Power', d.Pdyn ? `${d.Pdyn} W` : '—']
+    ];
+    const rows = admState.fullSheet ? coreRows.concat(advRows) : coreRows;
+
+    const badge = (k, val) => {
+      if (val === '—') return admState.hidePending ? null : `<span class="prov-pill prov-pending">PENDING</span>`;
+      const st = d._prov?.[k] || 'MEASURED';
+      if (st === 'FLAGGED') return `<span class="prov-pill prov-flagged" title="${d._flags?.[k] || ''}">⚠ FLAGGED</span>`;
+      if (st === 'DERIVED') return `<span class="prov-pill prov-derived" title="${d._eqs?.[k] || ''}">DERIVED</span>`;
+      return `<span class="prov-pill prov-measured">MEASURED</span>`;
+    };
+
+    let html = `<div class="scroll-table" style="max-height:540px;"><table><thead><tr><th>Symbol</th><th>Parameter</th><th>Value</th><th>Provenance</th></tr></thead><tbody>`;
+    for (const [k, label, val] of rows) {
+      const b = badge(k, val);
+      if (!b && admState.hidePending) continue;
+      html += `<tr><td><b>${k}</b></td><td>${label}</td><td>${val}</td><td>${b || ''}</td></tr>`;
+      if (d._flags?.[k]) {
+        html += `<tr><td colspan="4" style="color:var(--accent2);font-size:11px;background:rgba(245,158,11,0.08);">Audit Note: ${d._flags[k]}</td></tr>`;
+      }
+    }
+    html += `</tbody></table></div>`;
+    document.getElementById(targetId).innerHTML = html;
+  }
+
+  function unlockAdminEngine() {
+    admState.unlocked = true;
+    document.getElementById('tabBtnAdminEngine').classList.remove('admin-only-hidden');
+    document.getElementById('btnLockAdmin').classList.remove('admin-only-hidden');
+    document.querySelectorAll('#mainTabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tabBtnAdminEngine').classList.add('active');
+    document.getElementById('tab-admin-engine').classList.add('active');
+    document.getElementById('admSqlPre').textContent = SQLITE_SCHEMA_TEXT;
+    document.getElementById('admBridgePre').textContent = JS_BRIDGE_TEXT;
+    renderAdminUI();
+    toast('Admin Datasheet Engine unlocked.');
+  }
+
+  function lockAdminEngine() {
+    admState.unlocked = false;
+    document.getElementById('tabBtnAdminEngine').classList.add('admin-only-hidden');
+    document.getElementById('btnLockAdmin').classList.add('admin-only-hidden');
+    document.querySelectorAll('#mainTabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelector('#mainTabs button[data-tab="sim"]').classList.add('active');
+    document.getElementById('tab-sim').classList.add('active');
+    refreshAll();
+    toast('Admin view hidden.');
+  }
+
+  window.__admSelect = (id) => { admState.selectedId = id; renderAdminUI(); };
+
+  let tagClicks = 0;
+  document.getElementById('adminUnlockTag').addEventListener('click', () => {
+    tagClicks++;
+    if (tagClicks >= 3) { tagClicks = 0; unlockAdminEngine(); }
+    clearTimeout(window.__tagTimer);
+    window.__tagTimer = setTimeout(() => { tagClicks = 0; }, 1200);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      if (admState.unlocked) lockAdminEngine(); else unlockAdminEngine();
+    }
+  });
+
+  if (location.hash.toLowerCase() === '#admin') {
+    setTimeout(unlockAdminEngine, 50);
+  }
+
+  document.getElementById('btnLockAdmin').addEventListener('click', lockAdminEngine);
+
+  document.querySelectorAll('#admSubTabBar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#admSubTabBar button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      admState.subTab = btn.dataset.admTab;
+      ['explorer', 'ingest', 'bridge'].forEach(t => {
+        document.getElementById('admView-' + t).style.display = (t === admState.subTab) ? (t === 'bridge' ? 'block' : 'grid') : 'none';
+      });
+      renderAdminUI();
+    });
+  });
+
+  document.getElementById('btnAdmToggleFull').addEventListener('click', (e) => {
+    admState.fullSheet = !admState.fullSheet;
+    e.target.textContent = admState.fullSheet ? 'Full Sheet (+ Advanced)' : 'Basic Core Only';
+    renderAdminUI();
+  });
+
+  document.getElementById('btnAdmHidePending').addEventListener('click', (e) => {
+    admState.hidePending = !admState.hidePending;
+    e.target.textContent = admState.hidePending ? 'Hide Pending: ON' : 'Hide Pending: OFF';
+    renderAdminUI();
+  });
+
+  ['admSearchInput', 'admFilterCompany', 'admFilterAudit', 'admHideOverseas'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderAdminUI);
+    document.getElementById(id).addEventListener('change', renderAdminUI);
+  });
+
+  document.getElementById('btnAdmBench10k').addEventListener('click', (e) => {
+    if (!admState.bench10k) {
+      if (!admState.benchPool.length) {
+        for (let i = 0; i < 10000; i++) {
+          const sz = [8, 10, 12, 15, 18][i % 5];
+          admState.benchPool.push({
+            id: 'bench_' + i, company: 'BenchOEM', brand: 'BenchLab',
+            model: `MDL-${sz}-${1000 + i}`, sizeIn: sz, type: 'Subwoofer', coil: 'D2',
+            mfg: 'In-House / OEM', subtier: '', Znom: 4, Re: 3.4,
+            Fs: 24 + (i % 25), Qms: 5.2, Qes: 0.42, Vas: sz * sz * 0.5,
+            Sd: sz * sz * 3.1, Xmax: 12 + (i % 10), Pmax: 500
+          });
+        }
+      }
+      admState.bench10k = true;
+      e.target.textContent = 'Purge 10k Benchmark';
+    } else {
+      admState.bench10k = false;
+      e.target.textContent = '+10k Scale Benchmark';
+    }
+    renderAdminUI();
+  });
+
+  document.getElementById('btnAdmReset').addEventListener('click', () => {
+    admState.extraDrivers = [];
+    admState.bench10k = false;
+    admState.selectedId = 'oncore_sm10_d2';
+    document.getElementById('btnAdmBench10k').textContent = '+10k Scale Benchmark';
+    renderAdminUI();
+    toast('Admin catalog reset to seed drivers.');
+  });
+
+  document.getElementById('btnAdmPushToSim').addEventListener('click', () => {
+    const d = admAllDrivers().find(x => x.id === admState.selectedId);
+    if (!d) return;
+    const qms = d.Qms || 4.5, qes = d.Qes || 0.40;
+    const drvObj = {
+      brand: d.brand, model: d.model, size_mm: (d.sizeIn || 10) * 25.4,
+      fs: d.Fs || 30, re: d.Re || 4.0, qms, qes,
+      qts: d.Qts || Number(((qms * qes) / (qms + qes)).toFixed(3)),
+      vas_l: d.Vas || 60, sd_cm2: d.Sd || 400, xmax_mm: d.Xmax || 12,
+      bl: d.BL || 15, le_mh: (d.Le && d.Le < 20) ? d.Le : 1.2, pe: d.Pmax || 400
+    };
+    state.drivers.push(drvObj);
+    state.driverIdx = state.drivers.length - 1;
+    refreshAll();
+    toast(`Loaded ${drvObj.brand} ${drvObj.model} into active TransducerLab sim.`);
+  });
+
+  document.querySelectorAll('#admView-ingest button[data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.sample;
+      if (m === 'leap') {
+        document.getElementById('admIngCompany').value = 'OnCore Audio';
+        document.getElementById('admIngBrand').value = 'OnCore';
+        document.getElementById('admIngModel').value = 'SM12 D2';
+        document.getElementById('admIngSize').value = '12';
+        document.getElementById('admIngRawText').value = 'Fo = 25.4 Hz\nQms = 4.92\nQes = 0.44\nVas = 78.4 L\nSd = 510 cm2\nRevc = 0.85 Ohm\nLevc = 159.15 mH\nXmax = 16.5 mm\nPmax = 600 W';
+      } else if (m === 'klippel') {
+        document.getElementById('admIngCompany').value = 'Scan-Speak A/S';
+        document.getElementById('admIngBrand').value = 'Scan-Speak';
+        document.getElementById('admIngModel').value = '26W/4558T00';
+        document.getElementById('admIngSize').value = '10';
+        document.getElementById('admIngRawText').value = 'fs: 22.0 Hz\nQms: 5.80\nQes: 0.36\nVas: 92.5 L\nSd: 352 cm2\nRe: 3.10 Ohm\nLe: 0.95 mH\nXmax: 12.5 mm\nPe: 150 W';
+      } else {
+        document.getElementById('admIngCompany').value = 'Custom Acoustics';
+        document.getElementById('admIngBrand').value = 'CustomLab';
+        document.getElementById('admIngModel').value = 'CL-12S';
+        document.getElementById('admIngSize').value = '12';
+        document.getElementById('admIngRawText').value = 'Fs = 26.0 Hz\nQms = 5.40\nQes = 0.41\nVas = 88.0 L\nSd = 505 cm2\nRe = 3.20 Ohm\nXmax = 15.0 mm\nPmax = 500 W';
+      }
+      document.getElementById('btnAdmRunIngest').click();
+    });
+  });
+
+  document.getElementById('btnAdmRunIngest').addEventListener('click', () => {
+    const txt = document.getElementById('admIngRawText').value;
+    const pick = (rx) => { const mm = txt.match(rx); return mm ? parseFloat(mm[1]) : undefined; };
+    const solved = admSolve({
+      id: 'ing_' + Date.now(),
+      company: document.getElementById('admIngCompany').value.trim() || 'Custom',
+      brand: document.getElementById('admIngBrand').value.trim() || 'Custom',
+      model: document.getElementById('admIngModel').value.trim() || 'Model',
+      sizeIn: parseFloat(document.getElementById('admIngSize').value) || 12,
+      type: 'Subwoofer', coil: 'D2', mfg: 'Brand-Engineered', subtier: '',
+      Fs: pick(/ (?:fs|fo|f0)\s*[:=]\s*([\d.]+)/i),
+      Qms: pick(/ qms\s*[:=]\s*([\d.]+)/i),
+      Qes: pick(/ qes\s*[:=]\s*([\d.]+)/i),
+      Vas: pick(/ vas\s*[:=]\s*([\d.]+)/i),
+      Sd: pick(/ sd\s*[:=]\s*([\d.]+)/i),
+      Re: pick(/ (?:revc|re|dcr)\s*[:=]\s*([\d.]+)/i),
+      Le: pick(/ (?:levc|le)\s*[:=]\s*([\d.]+)/i),
+      Xmax: pick(/ xmax\s*[:=]\s*([\d.]+)/i),
+      Pmax: pick(/ (?:pmax|pe|rms)\s*[:=]\s*([\d.]+)/i)
+    });
+    admState.pendingIngest = solved;
+    document.getElementById('btnAdmCommitIngest').disabled = false;
+    renderAdminSheet(solved, 'admIngestPreviewWrap');
+  });
+
+  document.getElementById('btnAdmCommitIngest').addEventListener('click', () => {
+    if (!admState.pendingIngest) return;
+    admState.extraDrivers.unshift(admState.pendingIngest);
+    admState.selectedId = admState.pendingIngest.id;
+    admState.pendingIngest = null;
+    document.getElementById('btnAdmCommitIngest').disabled = true;
+    document.querySelector('#admSubTabBar button[data-adm-tab="explorer"]').click();
+    renderAdminUI();
+    toast('Committed audited driver to Admin Datasheet Engine.');
+  });
+
+  function buildAdmCSV(full) {
+    const cols = full
+      ? ['id','company','brand','model','sizeIn','Fs','Qms','Qes','Qts','EBP','Vas','Sd','Mms','Cms','BL','Le','Xmax','Pmax','status']
+      : ['id','company','brand','model','sizeIn','Fs','Qts','Vas','Xmax','Pmax','status'];
+    const lines = [cols.join(',')];
+    for (const d of admAllDrivers()) {
+      lines.push(cols.map(c => c === 'status' ? `"${d._status}"` : `"${String(d[c] ?? '').replace(/"/g,'""')}"`).join(','));
+    }
+    return lines.join('\n');
+  }
+
+  document.getElementById('btnAdmExportBasicCSV').addEventListener('click', () => {
+    triggerDownload(new Blob([buildAdmCSV(false)], { type: 'text/csv' }), 'drivers_basic.csv');
+  });
+  document.getElementById('btnAdmExportFullCSV').addEventListener('click', () => {
+    triggerDownload(new Blob([buildAdmCSV(true)], { type: 'text/csv' }), 'drivers_full.csv');
+  });
+  document.getElementById('btnAdmDownloadSQL').addEventListener('click', () => {
+    triggerDownload(new Blob([SQLITE_SCHEMA_TEXT], { type: 'text/plain' }), 'schema.sql');
+  });
+
+  try {
+    const savedPal = localStorage.getItem('tl_universal_palette');
+    if (savedPal) applyPalette(savedPal);
+  } catch (e) {}
+
 })();
 </script>
 </body>
