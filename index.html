@@ -485,7 +485,6 @@
 
     .hidden { display: none !important; }
 
-    /* Companion TransducerLab Sections below overlay */
     .suite-sections {
       max-width: 1680px;
       margin: 6px auto 36px;
@@ -546,9 +545,22 @@
 
     .calc-readout .k { color: var(--text-dim); }
     .calc-readout .v { font-weight: 700; color: var(--text); text-align: right; }
+
+    .err-banner {
+      display: none;
+      margin: 10px 18px 0;
+      padding: 10px 14px;
+      background: rgba(127, 29, 29, 0.85);
+      border: 1px solid #ef4444;
+      border-radius: 8px;
+      color: #fecaca;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
+  <div class="err-banner" id="errBanner"></div>
+
   <header class="topbar" id="power-curve-overlay">
     <div class="brand">
       <div class="brand-title">
@@ -577,7 +589,6 @@
   </header>
 
   <main class="main-grid">
-    <!-- LEFT COLUMN: LEGEND + MAIN OVERLAY CHART + TELEMETRY STRIP + EXCURSION SUBCHART -->
     <section class="left-col" aria-label="Power Curve Telemetry">
       <div class="legend-bar">
         <span class="legend-item">
@@ -650,7 +661,6 @@
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: PRESETS + ENCLOSURE & HPF + THIELE-SMALL PARAMETERS -->
     <aside class="right-col" aria-label="Enclosure and Driver Controls">
       <div class="panel-box">
         <div class="panel-heading">
@@ -765,7 +775,6 @@
     </aside>
   </main>
 
-  <!-- INTEGRATED TRANSDUCERLAB MODULES (DESIGNER, VAT VISUALIZER, 3D WIREFRAME) -->
   <section class="suite-sections" aria-label="Integrated TransducerLab Modules">
     <div class="suite-card" id="sec-designer">
       <h3>Enclosure Designer &amp; Vent Velocity</h3>
@@ -811,12 +820,33 @@
   </section>
 
   <script>
+    window.addEventListener("error", function (ev) {
+      const b = document.getElementById("errBanner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "Script error: " + (ev.message || "Unknown error");
+      }
+    });
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
     const PRESETS = {
       ported_normal: {
         mode: "ported",
         vbL: 21.237,
         fbHz: 35.2,
-        tagText: "3.0"×18.2'",
         portLenIn: 18.2,
         hpfMode: "off",
         hpfFreq: 25
@@ -825,7 +855,6 @@
         mode: "sealed",
         vbL: 9.91,
         fbHz: 52.0,
-        tagText: "Compact",
         portLenIn: 0,
         hpfMode: "off",
         hpfFreq: 25
@@ -834,7 +863,6 @@
         mode: "sealed",
         vbL: 12.74,
         fbHz: 47.5,
-        tagText: "100% Fill",
         portLenIn: 0,
         hpfMode: "off",
         hpfFreq: 25
@@ -843,7 +871,6 @@
         mode: "sealed",
         vbL: 15.57,
         fbHz: 44.0,
-        tagText: "Low Q",
         portLenIn: 0,
         hpfMode: "off",
         hpfFreq: 25
@@ -852,7 +879,6 @@
         mode: "ib",
         vbL: 250.0,
         fbHz: 27.66,
-        tagText: "IB",
         portLenIn: 0,
         hpfMode: "off",
         hpfFreq: 25
@@ -883,8 +909,7 @@
       xmaxMm: 15.0,
       peW: 500,
       pdynW: 700,
-      zNom: 2.0,
-      wireYaw: 0.58
+      zNom: 2.0
     };
 
     function fmtPower(w) {
@@ -907,7 +932,6 @@
       const fb = Math.max(10, state.fbHz);
       const xmax = Math.max(1, state.xmaxMm);
       const pe = Math.max(10, state.peW);
-      const pdyn = Math.max(pe, state.pdynW);
 
       let fSys = fs;
       let qSys = qts;
@@ -930,7 +954,6 @@
         unloadFactor = 1.15;
       }
 
-      // Subsonic HPF attenuation on displacement
       let hpfGain = 1.0;
       if (state.hpfMode === "lr24") {
         const r = f / Math.max(5, state.hpfFreq);
@@ -940,32 +963,20 @@
         hpfGain = 1 / Math.sqrt(1 + Math.pow(r, -4));
       }
 
-      // Displacement per watt model peaking near resonance and rolling off above fSys
       const wNorm = f / fSys;
       const resPeak = 1 / Math.sqrt(Math.pow(1 - wNorm * wNorm, 2) + Math.pow(wNorm / Math.max(0.2, qSys), 2));
       const rolloff = 1 / (1 + Math.pow(wNorm, 2.05));
       const xPerSqrtW = Math.max(0.04, (xmax * 0.68) * resPeak * rolloff * Math.max(0.22, unloadFactor) * Math.max(0.08, hpfGain));
 
-      // Mechanical power limit at which cone reaches Xmax
       const pMech = Math.min(25000, Math.max(15, Math.pow(xmax / xPerSqrtW, 2)));
-
-      // Live excursion at current driveW
       const xLive = xPerSqrtW * Math.sqrt(Math.max(0, state.driveW));
 
-      // Impedance magnitude |Z(f)|
       const zMin = state.zNom * 0.85;
       const zPeak = state.zNom * (2.6 + qSys * 1.8);
       const zCurve = zMin + (zPeak - zMin) / (1 + Math.pow((f - fSys) / (fSys * 0.28), 2));
 
       const safeEnvelope = Math.min(pe, pMech);
-      return {
-        f,
-        pMech,
-        xLive,
-        xPerSqrtW,
-        safeEnvelope,
-        zMag: zCurve
-      };
+      return { f, pMech, xLive, xPerSqrtW, safeEnvelope, zMag: zCurve };
     }
 
     function updateUI() {
@@ -1006,7 +1017,6 @@
       document.getElementById("subChartMeta").textContent =
         `Xmax: ${fmtExcursion(state.xmaxMm)} | P_mech: ${fmtPower(pt.pMech)} | Live: ${Math.round(state.driveW)} W → ${fmtExcursion(pt.xLive)}`;
 
-      // Sync companion TransducerLab sections
       document.getElementById("outSysRes").textContent = `${state.fbHz.toFixed(1)} Hz`;
       document.getElementById("outPortLen").textContent = state.mode === "ported" ? `${state.portLenIn.toFixed(1)} in` : "N/A";
       const portAreaM2 = Math.PI * Math.pow((state.portDiaIn * 0.0254) / 2, 2);
@@ -1029,7 +1039,6 @@
       drawWireframe();
     }
 
-    // Logarithmic frequency mapping 10 Hz .. 200 Hz
     const F_MIN = 10;
     const F_MAX = 200;
 
@@ -1043,14 +1052,12 @@
       return F_MIN * Math.pow(F_MAX / F_MIN, t);
     }
 
-    // Power mapping 10 W .. 10k W on log-like scale with highlight ticks
     function powerToY(p, top, height) {
       const clamped = Math.max(10, Math.min(10000, p));
       const t = Math.log10(clamped / 10) / Math.log10(10000 / 10);
       return top + height - t * height;
     }
 
-    // Excursion mapping 0 .. 50mm on right axis
     function excurToY(mm, top, height) {
       const t = Math.max(0, Math.min(1, mm / 50));
       return top + height - t * height;
@@ -1075,7 +1082,6 @@
       ctx.fillStyle = "#08111e";
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle vertical frequency grid
       const freqTicks = [10, 15, 20, 30, 40, 50, 70, 100, 150, 200];
       ctx.font = "11px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -1098,7 +1104,6 @@
       ctx.fillStyle = "#8ba3c4";
       ctx.fillText("FREQUENCY (Hz - LOG)", pad.left + plotW / 2, pad.top + plotH + 24);
 
-      // Horizontal power grid + left axis labels
       const powerTicks = [
         { p: 10, label: "10W" },
         { p: 25, label: "25W" },
@@ -1127,7 +1132,6 @@
         ctx.fillText(t.label, pad.left - 8, y);
       });
 
-      // Right axis excursion ticks (0 .. 50 mm)
       ctx.textAlign = "left";
       [0, 10, 20, 30, 40, 50].forEach((mm) => {
         const y = excurToY(mm, pad.top, plotH);
@@ -1136,7 +1140,6 @@
         ctx.fillText(`${mm.toFixed(1)}mm (${inch}')`, pad.left + plotW + 8, y);
       });
 
-      // Thermal Pmax line & Dynamic Pdyn line
       const yPmax = powerToY(state.peW, pad.top, plotH);
       const yPdyn = powerToY(state.pdynW, pad.top, plotH);
 
@@ -1156,7 +1159,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Sample across frequency
       const steps = 220;
       const samples = [];
       for (let i = 0; i <= steps; i++) {
@@ -1170,14 +1172,12 @@
         });
       }
 
-      // Effective Safe Envelope (green solid)
       ctx.strokeStyle = "#22c55e";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       samples.forEach((s, idx) => idx === 0 ? ctx.moveTo(s.x, s.ySafe) : ctx.lineTo(s.x, s.ySafe));
       ctx.stroke();
 
-      // P_mech(f) @ Xmax (cyan dash-dot)
       ctx.save();
       ctx.setLineDash([7, 3, 2, 3]);
       ctx.strokeStyle = "#22d3ee";
@@ -1187,14 +1187,12 @@
       ctx.stroke();
       ctx.restore();
 
-      // X(f) Live Excursion (amber solid)
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       samples.forEach((s, idx) => idx === 0 ? ctx.moveTo(s.x, s.yX) : ctx.lineTo(s.x, s.yX));
       ctx.stroke();
 
-      // Amp Drive Power horizontal line + left pill badge
       const yDrive = powerToY(state.driveW, pad.top, plotH);
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = 2.2;
@@ -1207,7 +1205,7 @@
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(8, yDrive - 11, 52, 22, 4);
+      roundRectPath(ctx, 8, yDrive - 11, 52, 22, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#ffffff";
@@ -1215,7 +1213,6 @@
       ctx.textAlign = "center";
       ctx.fillText(`${Math.round(state.driveW)}W`, 34, yDrive);
 
-      // Vertical cursor line at activeF
       const xInspect = freqToX(activeF, pad.left, plotW);
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -1227,7 +1224,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Callout labels matching overlay
       ctx.font = "bold 11px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "#22d3ee";
       ctx.textAlign = "left";
@@ -1247,7 +1243,6 @@
       ctx.fillStyle = "#fb923c";
       ctx.fillText(`Xmech ${xmechMm.toFixed(1)} mm (${(xmechMm / 25.4).toFixed(1)} in)`, pad.left + plotW - 8, excurToY(xmechMm, pad.top, plotH) - 6);
 
-      // Limit Exceeded badge when drive exceeds safe envelope
       const ptAtActive = computeModelAtFreq(activeF);
       if (state.driveW > ptAtActive.safeEnvelope) {
         const bx = pad.left + plotW - 118;
@@ -1256,7 +1251,7 @@
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(bx, by, 106, 56, 6);
+        roundRectPath(ctx, bx, by, 106, 56, 6);
         ctx.fill();
         ctx.stroke();
 
@@ -1292,7 +1287,6 @@
       ctx.fillStyle = "#08111e";
       ctx.fillRect(0, 0, w, h);
 
-      // Y-axis excursion lines 0..25mm
       const maxMm = 25;
       ctx.font = "10.5px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "right";
@@ -1308,7 +1302,6 @@
         ctx.fillText(mm + "mm", pad.left - 8, y);
       });
 
-      // X-axis power ticks 0..1200W
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       [0, 200, 400, 600, 800, 1000, 1200].forEach((pw) => {
@@ -1317,7 +1310,6 @@
         ctx.fillText(pw + "W", x, pad.top + plotH + 6);
       });
 
-      // Xmax & Xmech dashed guide lines
       const yXmax = pad.top + plotH - (Math.min(maxMm, state.xmaxMm) / maxMm) * plotH;
       const yXmech = pad.top + plotH - (Math.min(maxMm, state.xmaxMm * 1.5) / maxMm) * plotH;
 
@@ -1342,7 +1334,6 @@
       ctx.fillStyle = "#22d3ee";
       ctx.fillText(`Xmax ${state.xmaxMm.toFixed(1)} mm (0.6 in)`, pad.left + plotW + 6, yXmax);
 
-      // Excursion vs Input Power curve
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -1355,7 +1346,6 @@
       }
       ctx.stroke();
 
-      // Current drive marker dot
       const dotX = pad.left + (Math.min(1200, state.driveW) / 1200) * plotW;
       const dotY = pad.top + plotH - (Math.min(maxMm, pt.xLive) / maxMm) * plotH;
       ctx.fillStyle = "#ffffff";
@@ -1418,14 +1408,12 @@
       ctx.moveTo(f4.x, f4.y); ctx.lineTo(b4.x, b4.y);
       ctx.stroke();
 
-      // Driver circle on front baffle
       const rDriver = Math.min(bw, bh) * 0.28;
       ctx.strokeStyle = "#22d3ee";
       ctx.beginPath();
       ctx.arc(cx - bw * 0.14, cy, rDriver, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Port tube if ported mode
       if (state.mode === "ported") {
         ctx.strokeStyle = "#f59e0b";
         ctx.beginPath();
@@ -1436,7 +1424,6 @@
       ctx.restore();
     }
 
-    // Event bindings
     const slider = document.getElementById("driveSlider");
     slider.addEventListener("input", (e) => {
       state.driveW = Number(e.target.value);
@@ -1552,6 +1539,7 @@
     });
 
     window.addEventListener("resize", updateUI);
+    window.addEventListener("DOMContentLoaded", updateUI);
     updateUI();
   </script>
 </body>
