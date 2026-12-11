@@ -1396,6 +1396,11 @@
           <div class="field"><label>Nominal Size (in)</label><input type="number" id="admIngSize" value="12" step="0.25"></div>
         </div>
         <div class="field" style="margin-bottom:8px;">
+          <label>Upload Datasheet PDF (Extracts Text Directly in Browser)</label>
+          <input type="file" id="admIngPdfFile" accept="application/pdf,.pdf">
+          <div id="admPdfStatus" style="font-size:11px;color:var(--muted);margin-top:4px;font-family:var(--mono);">Select a PDF datasheet to extract text automatically.</div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
           <label>Raw Datasheet Text (Fs, Qms, Qes, Vas, Sd, Re, Le, Xmax, Pmax)</label>
           <textarea id="admIngRawText" rows="9">Fo = 25.4 Hz
 Qms = 4.92
@@ -4601,6 +4606,100 @@ Pmax = 600 W</textarea>
     const savedPal = localStorage.getItem('tl_universal_palette');
     if (savedPal) applyPalette(savedPal);
   } catch (e) {}
+
+
+  // ==================== CLIENT-SIDE PDF TEXT EXTRACTION FOR ADMIN INGEST ====================
+  function parsePdfStreamsToText(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const latin1 = new TextDecoder('latin1').decode(bytes);
+    const chunks = [];
+    const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+    let m;
+    while ((m = streamRegex.exec(latin1)) !== null) {
+      const rawBody = m[1];
+      let decoded = '';
+      if (typeof DecompressionStream !== 'undefined') {
+        // Fallback plain scan when zlib header is absent or raw text is present
+      }
+      const printable = rawBody.replace(/[^\x20-\x7E\r\n]/g, ' ');
+      const textOps = [...printable.matchAll(/\(([^()\\]{1,240})\)/g)].map(x => x[1]);
+      if (textOps.length) {
+        chunks.push(textOps.join(' '));
+      } else {
+        const cleanLines = printable.split(/\r?\n/).map(s => s.trim()).filter(s => s.length >= 2);
+        if (cleanLines.length) chunks.push(cleanLines.join('\n'));
+      }
+    }
+    if (!chunks.length) {
+      const fallbackOps = [...latin1.matchAll(/\(([^()\\]{2,240})\)/g)].map(x => x[1]);
+      if (fallbackOps.length) chunks.push(fallbackOps.join('\n'));
+    }
+    return chunks.join('\n').replace(/[ \t]{2,}/g, ' ').trim();
+  }
+
+  async function extractPdfTextWithDecompression(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const latin1 = new TextDecoder('latin1').decode(bytes);
+    const out = [];
+    const rx = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+    let match;
+    while ((match = rx.exec(latin1)) !== null) {
+      const body = match[1];
+      let textFromStream = '';
+      if (typeof DecompressionStream !== 'undefined') {
+        try {
+          const sBytes = new Uint8Array(body.length);
+          for (let i = 0; i < body.length; i++) sBytes[i] = body.charCodeAt(i) & 0xff;
+          const ds = new DecompressionStream('deflate');
+          const writer = ds.writable.getWriter();
+          writer.write(sBytes);
+          writer.close();
+          const inflatedBuf = await new Response(ds.readable).arrayBuffer();
+          textFromStream = new TextDecoder('latin1').decode(new Uint8Array(inflatedBuf));
+        } catch (_) {
+          textFromStream = '';
+        }
+      }
+      const srcText = textFromStream || body;
+      const tjMatches = [...srcText.matchAll(/\(([^()\\]*(?:\\.[^()\\]*)*)\)/g)].map(x =>
+        x[1].replace(/\\([nrt()\\])/g, (_, c) => ({ n: '\n', r: '\r', t: '\t', '(': '(', ')': ')', '\\': '\\' }[c] || c))
+      );
+      if (tjMatches.length) {
+        out.push(tjMatches.join(' '));
+      } else {
+        const readable = srcText.replace(/[^\x20-\x7E\r\n]/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+        if (readable.length > 3) out.push(readable);
+      }
+    }
+    const combined = out.join('\n').replace(/\n{2,}/g, '\n').trim();
+    return combined || parsePdfStreamsToText(arrayBuffer);
+  }
+
+  const pdfInputEl = document.getElementById('admIngPdfFile');
+  if (pdfInputEl) {
+    pdfInputEl.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById('admPdfStatus');
+      const rawBox = document.getElementById('admIngRawText');
+      if (!file) return;
+      if (statusEl) statusEl.textContent = `Reading ${file.name}...`;
+      try {
+        const buf = await file.arrayBuffer();
+        const extracted = await extractPdfTextWithDecompression(buf);
+        if (extracted && extracted.length > 10) {
+          rawBox.value = extracted;
+          if (statusEl) statusEl.textContent = `Extracted ${extracted.length.toLocaleString()} chars from ${file.name}. Running audit...`;
+          document.getElementById('btnAdmRunIngest').click();
+        } else {
+          if (statusEl) statusEl.textContent = `No selectable text found in ${file.name} (scanned/image PDF). Paste text or use sample.`;
+          toast('PDF appears image-based; paste text or use a sample.', 'warn');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Could not parse ${file.name}: ${err.message || err}`;
+        toast('Error reading PDF file.', 'warn');
+      }
+    });
+  }
 
 })();
 </script>
