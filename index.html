@@ -490,8 +490,7 @@
   .ip-turnup { text-align: center; color: #ef4444; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; margin-top: 9px; text-shadow: 0 0 8px rgba(239,68,68,0.75); animation: ipTurnUpPulse 1.6s ease-in-out infinite; }
   @keyframes ipTurnUpPulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 
-  /* Knob + Matrix power-meter column (sketch: animated smoke, spinning 11,
-     gradient like the Matrix starting blue ending black, red at 11, green at POWER) */
+  /* Knob + Matrix power-meter column */
   .knob-meter-row { display: flex; gap: 10px; align-items: center; }
   .knob-meter-row svg { flex: 1; min-width: 0; }
   .smoke-wisp { opacity: 0; transform-box: fill-box; animation: smokeRise 2.8s ease-in-out infinite; }
@@ -910,8 +909,7 @@
             <button class="btn btn-sm btn-amber" id="btnJump3DPolar">Open 3D Polar View →</button>
           </div>
 
-          <!-- Sub-toolbar for 3D Polar Directivity (Plotly.js): single large plot box.
-               Frequency is controlled by the large slider bar inside the plot box. -->
+          <!-- Sub-toolbar for 3D Polar Directivity (Plotly.js): single large plot box. -->
           <div id="polar3dToolbar" class="sub-toolbar">
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:5px;">
@@ -1341,7 +1339,6 @@
   }
 
   // Bessel J0(x): rational form for |x| < 8, Hankel asymptotic expansion beyond.
-  // (Validated against the exact integral representation to ~1e-8.)
   function besselJ0(x) {
     const ax = Math.abs(x);
     if (ax < 8.0) {
@@ -1350,8 +1347,6 @@
       const ans2 = 57568490411.0 + y * (1029532985.0 + y * (9494680.718 + y * (59272.64853 + y * (267.8532712 + y))));
       return ans1 / ans2;
     }
-    // Hankel expansion (nu = 0): J0 ~ sqrt(2/(pi*x)) * [cos(w)*P - sin(w)*Q],
-    // w = x - pi/4, with a_k recurrence a_k = a_{k-1} * (-(2k-1)^2) / (8k).
     let ak = 1, P = 1, Q = 0;
     for (let k = 1; k <= 10; k++) {
       ak *= (-(2 * k - 1) * (2 * k - 1)) / (8 * k);
@@ -1363,10 +1358,7 @@
     return Math.sqrt(2 / (Math.PI * ax)) * (Math.cos(w) * P - Math.sin(w) * Q);
   }
 
-  // Struve function H1(z) via the Aarts-Janssen approximation:
-  //   H1(z) ~ 2/pi - J0(z) + (16/pi - 5) * sin(z)/z + (12 - 36/pi) * (1 - cos(z))/z^2
-  // (Validated against the exact integral representation to <1% for all z,
-  //  replacing the previous closed-form fit that diverged for ka >~ 1.5.)
+  // Struve function H1(z) via the Aarts-Janssen approximation
   function struveH1(z) {
     if (Math.abs(z) < 1e-9) return 0;
     return 2 / Math.PI - besselJ0(z)
@@ -1374,8 +1366,7 @@
          + (12 - 36 / Math.PI) * (1 - Math.cos(z)) / (z * z);
   }
 
-  // Beranek/Olson radiation impedance for circular piston of area S in solid angle Omega:
-  //   Zr = (rho*c/S) * scale * [ (1 - J1(2ka)/ka) + j * H1(2ka)/ka ]
+  // Beranek/Olson radiation impedance for circular piston of area S in solid angle Omega
   function radImpedance(k, S, solidAngleFactor) {
     const a = Math.sqrt(S / Math.PI);
     const ka = k * a;
@@ -1387,7 +1378,6 @@
 
   // Shared Blue -> Green -> Yellow -> Red RGB interpolation for 2D Contour
   function directivityRGB(t) {
-    // t in [0, 1]: 0 = Blue (#1d4ed8), 0.35 = Green (#22c55e), 0.70 = Yellow (#eab308), 1.0 = Red (#ef4444)
     const stops = [
       { t: 0.00, c: [29, 78, 216] },
       { t: 0.25, c: [6, 182, 212] },
@@ -1454,7 +1444,6 @@
       const r = 0.5 * (lo + hi);
       return Math.PI * r * r;
     }
-    // Constant Directivity (CD)
     const uSplit = 0.35;
     const Ssplit = S1 * Math.pow(ratio, 0.28);
     if (u <= uSplit) {
@@ -1468,13 +1457,6 @@
     }
   }
 
-  // Flare-aware horn cutoff frequency (Hz), or null when the flare has no
-  // sharp Webster cutoff (conical / CD):
-  //  - exp:      fc = m*c/(4*pi), m = ln(S2/S1)/L (area flare constant)
-  //  - hypex:    Salmon transform gives fc = mr*c/(2*pi), where the radial
-  //              flare constant mr solves cosh(mr*L) + T*sinh(mr*L) = sqrt(S2/S1)
-  //              (reduces to the exp result at T=1)
-  //  - tractrix: conventional design frequency c/(2*pi*R_mouth)
   function hornCutoffHz() {
     const S1 = state.s1_cm2 * 1e-4, S2 = state.s2_cm2 * 1e-4;
     const L = Math.max(0.05, state.l12_mm * 1e-3);
@@ -1498,7 +1480,7 @@
       const R2 = Math.sqrt(S2 / Math.PI);
       return C0 / (2 * Math.PI * R2);
     }
-    return null; // conical / CD: no sharp cutoff frequency
+    return null;
   }
 
   // ==================== HYBRID LEM + BEM SOLVER ====================
@@ -1529,12 +1511,6 @@
     return [mag * Math.cos(phase), mag * Math.sin(phase)];
   }
 
-  // Thiele-Small consistency: Fs, Vas, Sd, Qms, Qes and Re are treated as the
-  // primary parameter set and Bl is derived from Qes,
-  //   Bl = sqrt(ws * Mms * Re / Qes),
-  // so the solver curves, the sealed-Qtc KPI, the matcher and the DB table
-  // all use identical Qes/Qts. (Several listed Bl values disagree with their
-  // listed Qes; the derived Bl supersedes them in calculations and display.)
   function effectiveQts(d) {
     return (d.qms > 0 && d.qes > 0) ? (d.qms * d.qes) / (d.qms + d.qes) : d.qts;
   }
@@ -1575,10 +1551,6 @@
     const Cab = Vb / (RHO0 * C0 * C0);
     const wb = 2 * Math.PI * state.fb;
     const Map = 1 / (wb * wb * Cab);
-    // Physical port length = effective length minus end correction.
-    // Leff = Map*S_total/rho; correction is 1.46*a per port (0.85 flanged +
-    // 0.61 unflanged) using the single-port equivalent radius a = sqrt(S1/pi),
-    // NOT the total-area radius.
     const SpSingle = Sp / Math.max(1, state.portQty);
     const portLen_m = Math.max(0.01, (Map * Sp / RHO0) - 1.46 * Math.sqrt(SpSingle / Math.PI));
 
@@ -1675,7 +1647,6 @@
         Up_vel = Math.max(C.abs(Upf), C.abs(Upr)) / Sp;
         Ztot_e = C.add(Ze, C.scale(C.inv(Za_tot), Bl2_Sd2));
       } else {
-        // FLH or BLH: 48-segment ABCD Transmission Matrix
         const Zm = radImpedance(k, S2, state.solidAngle);
         let A = [1,0], B = [0,0], Cm = [0,0], D = [1,0];
         const ckd = Math.cos(k * dx), skd = Math.sin(k * dx);
@@ -1725,9 +1696,6 @@
         }
       }
 
-      // p = j*w*rho*U / (Omega*r) with Omega = solidAngle*pi, r = 1 m.
-      // Written as spaceGain/(2*pi) relative to the half-space (2pi) form,
-      // the correct factor is 2/n (linear), not sqrt(2/n).
       const spaceGain = 2 / state.solidAngle;
       let p1m = C.mul([0, w * RHO0 * spaceGain / (2 * Math.PI)], Urad);
 
@@ -1777,10 +1745,6 @@
 
   function smoothArray(freqs, vals, octFrac) {
     if (!octFrac || octFrac <= 0) return vals.slice();
-    // Interpolate onto a fine log grid first (120 pts/octave): the solver
-    // grid itself is only ~21 pts/octave, coarser than a 1/12-octave
-    // window, which previously made 1/12 and 1/24 smoothing silent no-ops.
-    // Averaging is power-domain (energy), the standard for SPL smoothing.
     const fMin = freqs[0], fMax = freqs[freqs.length - 1];
     const ptsPerOct = 120;
     const nFine = Math.max(2, Math.ceil(Math.log2(fMax / fMin) * ptsPerOct) + 1);
@@ -1848,24 +1812,8 @@
     return Math.sqrt(Sd / Math.PI);
   }
 
-  /**
-   * Computes 3D spherical polar radiation mesh for a given frequency.
-   * Main radiation axis points along +X (theta = 0 at +X, theta = pi at -X).
-   * Combines piston directivity 2*J1(ka*sin(theta))/(ka*sin(theta)) with realistic
-   * baffle-step front-to-back attenuation and optional rectangular horn aspect ratio.
-   * Surface radius encodes normalized directivity level (r = 1 + relDB/DR,
-   * so the on-axis tip touches the 1 m arc at r = 1.0). Surface colour uses
-   * the REVERSED displayed level (user request): dispDb = refSplDB - DR - relDB,
-   * spanning refSplDB-DR .. refSplDB, so colour/labels are highest (red) at
-   * the source end and fall outward along the lobe to the 1 m tip (blue).
-   * Hover still reports the true per-direction level @ 1 m.
-   * (Classic polar-balloon convention: radius is level at the fixed 1 m
-   * measurement distance, not propagation distance.)
-   * Origin (0,0,0) is the centre of the speaker basket mounting plane.
-   */
   function build3DPolarTraces(freqHz, nTheta, nPhi, dynRangeDB, showWire, refSplDB = 0) {
     const a_eff = getEffectiveRadiatorRadius_m();
-    // Scale ka gently for large woofers/horns so 100Hz..20kHz clearly exhibits all 5 stages
     const k = (2 * Math.PI * freqHz) / C0;
     const ka = k * a_eff;
     const isRectHorn = (state.encType === 'flh' && state.stlShape === 'rect');
@@ -1873,11 +1821,11 @@
     const hornH_m = Math.max(0.05, (state.s2_cm2 * 1e-4) / hornW_m);
 
     const X = [], Y = [], Z = [], Cdb = [], hoverTxt = [], relGrid = [];
-    const omniWeight = 1 / (1 + Math.pow(ka / 1.15, 2)); // 1 at low freq -> 0 at high freq
+    const omniWeight = 1 / (1 + Math.pow(ka / 1.15, 2));
     const minLin = Math.pow(10, -dynRangeDB / 20);
 
     for (let i = 0; i <= nTheta; i++) {
-      const th = (Math.PI * i) / nTheta; // 0 (front +X) to pi (rear -X)
+      const th = (Math.PI * i) / nTheta;
       const sinTh = Math.sin(th);
       const cosTh = Math.cos(th);
       const rowX = [], rowY = [], rowZ = [], rowC = [], rowH = [], rowRel = [];
@@ -1887,26 +1835,22 @@
         let dir = 1.0;
 
         if (isRectHorn) {
-          // Rectangular aperture sinc directivity in H and V planes
           const argW = 0.5 * k * hornW_m * sinTh * Math.cos(ph);
           const argH = 0.5 * k * hornH_m * sinTh * Math.sin(ph);
           const sincW = Math.abs(argW) < 1e-5 ? 1.0 : Math.abs(Math.sin(argW) / argW);
           const sincH = Math.abs(argH) < 1e-5 ? 1.0 : Math.abs(Math.sin(argH) / argH);
           dir = sincW * sincH;
         } else {
-          // Circular piston directivity 2*J1(ka*sin(theta))/(ka*sin(theta))
           const arg = ka * sinTh;
           dir = arg < 1e-5 ? 1.0 : Math.abs((2 * besselJ1(arg)) / arg);
         }
 
-        // Front-to-back baffle transition (omnidirectional at low ka, forward hemisphere at high ka)
         let fbFactor = 1.0;
         if (th > Math.PI * 0.5) {
           const rearAngle = th - Math.PI * 0.5;
           const baffleShadow = Math.exp(-0.95 * Math.pow(ka, 0.55) * rearAngle);
           fbFactor = omniWeight + (1 - omniWeight) * (0.14 + 0.86 * Math.cos(th * 0.5) * Math.cos(th * 0.5)) * baffleShadow;
         } else {
-          // Slight smoothing at very low ka so 100 Hz is a clean sphere
           dir = omniWeight * (0.85 + 0.15 * dir) + (1 - omniWeight) * dir;
         }
 
@@ -1914,14 +1858,9 @@
         const db = Math.max(-dynRangeDB, Math.min(0, 20 * Math.log10(mag)));
         const r = Math.max(0.03, 1.0 + db / dynRangeDB);
 
-        // Map polar coordinates with main lobe along +X
         rowX.push(r * cosTh);
         rowY.push(r * sinTh * Math.cos(ph));
         rowZ.push(r * sinTh * Math.sin(ph));
-        // Displayed level is reversed along the lobe (user request): highest
-        // at the source/mounting plane, falling outward toward the 1 m tip.
-        // dispDb = refSpl - DR - db: on-axis tip (db=0) -> refSpl-DR (quiet,
-        // blue); rear/side floor (db=-DR) -> refSpl (hot, red) at the source.
         const dispDb = refSplDB - dynRangeDB - db;
         rowC.push(dispDb);
         rowRel.push(db);
@@ -1945,8 +1884,6 @@
         y: { show: false },
         z: { show: false }
       },
-      // Slightly translucent so the loudspeaker source model at the
-      // origin remains visible inside the lobe.
       opacity: 0.35,
       lighting: {
         ambient: 0.65,
@@ -1956,15 +1893,9 @@
       }
     }];
 
-    // IsodB contour rings on the lobe surface, labelled with the REVERSED
-    // displayed level (highest at the source end, falling outward to the
-    // 1 m tip): a ring traced at true relative level -lvl is labelled
-    // -(dynRangeDB-lvl) dB, matching the reversed colour mapping above.
-    // First crossing per azimuth ray from the front traces the main-lobe
-    // boundary; each ring is labelled at its top (+Z) point.
     {
       const lblX = [], lblY = [], lblZ = [], lblTxt = [];
-      const jTop = Math.round(nPhi / 4); // phi = 90 deg -> +Z (up)
+      const jTop = Math.round(nPhi / 4);
       for (const lvl of [6, 12, 18, 24]) {
         if (lvl >= dynRangeDB) continue;
         const xs = [], ys = [], zs = [];
@@ -1977,7 +1908,7 @@
             if (d0 >= -lvl && d1 < -lvl) {
               const frac = (-lvl - d0) / ((d1 - d0) || -1e-9);
               const thc = (i + frac) * (Math.PI / nTheta);
-              const rL = 1 - lvl / dynRangeDB; // surface radius at this dB (linear mapping)
+              const rL = 1 - lvl / dynRangeDB;
               pt = [rL * Math.cos(thc), rL * Math.sin(thc) * Math.cos(ph), rL * Math.sin(thc) * Math.sin(ph)];
               break;
             }
@@ -1992,7 +1923,7 @@
         }
         const firstIdx = xs.findIndex(v => v !== null);
         if (firstIdx >= 0) {
-          xs.push(xs[firstIdx]); ys.push(ys[firstIdx]); zs.push(zs[firstIdx]); // close ring in phi
+          xs.push(xs[firstIdx]); ys.push(ys[firstIdx]); zs.push(zs[firstIdx]);
           traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color: 'rgba(255,255,255,0.85)', width: 2 } });
           const lp = topPt || firstPt;
           lblX.push(lp[0] * 1.22); lblY.push(lp[1] * 1.22); lblZ.push(lp[2] * 1.22 + 0.02); lblTxt.push(`-${dynRangeDB - lvl} dB`);
@@ -2003,28 +1934,21 @@
       }
     }
 
-    // 1 m hemisphere-arc coordinate system (replaces XYZ box axes):
-    // 180-degree semicircles of radius 1.0 (= 1 m from the source) centred
-    // on the source, in the XY (horizontal) and XZ (vertical) planes
-    // containing the +X acoustic axis, plus the theta=90 deg circle that
-    // bounds the front hemisphere. (Rotated intermediate ribs were removed
-    // at user request — they made the scene too busy.)
     if (showWire) {
       const Rarc = 1.01;
       const arcTrace = (phiDeg, color, width) => {
         const phi = phiDeg * Math.PI / 180;
         const xs = [], ys = [], zs = [];
         for (let i = 0; i <= 60; i++) {
-          const al = (-90 + 3 * i) * Math.PI / 180; // -90..+90 through +X
+          const al = (-90 + 3 * i) * Math.PI / 180;
           xs.push(Rarc * Math.cos(al));
           ys.push(Rarc * Math.sin(al) * Math.cos(phi));
           zs.push(Rarc * Math.sin(al) * Math.sin(phi));
         }
         traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color, width } });
       };
-      arcTrace(0, '#38bdf8', 4);   // horizontal plane XY
-      arcTrace(90, '#f59e0b', 4);  // vertical plane XZ
-      // theta = 90 deg boundary circle (YZ plane, x = 0)
+      arcTrace(0, '#38bdf8', 4);
+      arcTrace(90, '#f59e0b', 4);
       {
         const xs = [], ys = [], zs = [];
         for (let i = 0; i <= 72; i++) {
@@ -2033,18 +1957,10 @@
         }
         traces.push({ type: 'scatter3d', mode: 'lines', x: xs, y: ys, z: zs, hoverinfo: 'skip', showlegend: false, line: { color: 'rgba(148,163,184,0.55)', width: 2 } });
       }
-      // X axis line: source centre -> 1 m on-axis point (extended slightly past the arc)
       traces.push({ type: 'scatter3d', mode: 'lines', x: [0, 1.18], y: [0, 0], z: [0, 0], hoverinfo: 'skip', showlegend: false, line: { color: '#e6edf3', width: 4 } });
-      // Loudspeaker driver at the source. Origin (0,0,0) is the centre of
-      // the speaker basket mounting plane (x = 0, the YZ plane): the rim
-      // front face is flush with that plane and the surround, cone, dust
-      // cap and magnet all sit behind it (x <= 0), so the 1 m arcs and the
-      // polar surface are measured from the mounting plane. Built as
-      // surfaces of revolution about X from profile curves, scaled by the
-      // effective radiator radius a_eff (1 plot unit = 1 m arc radius).
       {
         const aS = Math.max(0.16, Math.min(0.34, a_eff));
-        const ux = aS / 0.17; // axial depth scale relative to a typical driver
+        const ux = aS / 0.17;
         const revMesh = (profile, color) => {
           const S = 36, xi = [], yi = [], zi = [], ii = [], jj = [], kk = [];
           for (const [px, pr] of profile) {
@@ -2074,15 +1990,14 @@
           }
           traces.push({ type: 'mesh3d', x: xi, y: yi, z: zi, i: ii, j: jj, k: kk, color, hoverinfo: 'skip', showlegend: false, flatshading: true });
         };
-        fanMesh(0, 0, 1.25 * aS, '#334155', false);                    // basket mounting plane disc (x = 0)
-        revMesh([[0, 1.20 * aS], [-0.015 * ux, 1.06 * aS], [-0.03 * ux, 0.98 * aS]], '#94a3b8');                    // front rim / basket edge (flush at x=0)
-        revMesh([[-0.03 * ux, 0.98 * aS], [-0.005 * ux, 0.90 * aS], [-0.025 * ux, 0.82 * aS], [-0.05 * ux, 0.76 * aS]], '#1f2937'); // rolled surround (behind plane)
-        revMesh([[-0.05 * ux, 0.76 * aS], [-0.13 * ux, 0.34 * aS]], '#7d8ca3');                                     // cone
-        revMesh([[-0.24 * ux, 0.50 * aS], [-0.24 * ux, 0.62 * aS], [-0.16 * ux, 0.78 * aS], [-0.08 * ux, 1.05 * aS], [0, 1.20 * aS]], '#2b3644'); // basket back + magnet shell
-        fanMesh(-0.07 * ux, -0.13 * ux, 0.34 * aS, '#aebbcc', false);  // dust cap (recessed behind plane)
-        fanMesh(-0.24 * ux, -0.24 * ux, 0.50 * aS, '#2b3644', true);   // magnet rear cap (faces -X)
+        fanMesh(0, 0, 1.25 * aS, '#334155', false);
+        revMesh([[0, 1.20 * aS], [-0.015 * ux, 1.06 * aS], [-0.03 * ux, 0.98 * aS]], '#94a3b8');
+        revMesh([[-0.03 * ux, 0.98 * aS], [-0.005 * ux, 0.90 * aS], [-0.025 * ux, 0.82 * aS], [-0.05 * ux, 0.76 * aS]], '#1f2937');
+        revMesh([[-0.05 * ux, 0.76 * aS], [-0.13 * ux, 0.34 * aS]], '#7d8ca3');
+        revMesh([[-0.24 * ux, 0.50 * aS], [-0.24 * ux, 0.62 * aS], [-0.16 * ux, 0.78 * aS], [-0.08 * ux, 1.05 * aS], [0, 1.20 * aS]], '#2b3644');
+        fanMesh(-0.07 * ux, -0.13 * ux, 0.34 * aS, '#aebbcc', false);
+        fanMesh(-0.24 * ux, -0.24 * ux, 0.50 * aS, '#2b3644', true);
       }
-      // Angle tick markers on the two principal arcs + source centre marker
       {
         const tx = [], ty = [], tz = [];
         for (const adeg of [-60, -30, 0, 30, 60]) {
@@ -2111,11 +2026,6 @@
     document.getElementById('p3dPhysicsMeta').textContent =
       `Effective Radiator Ø: ${fmt(lenToDisp(dia_mm))} ${uLen()} (${state.encType === 'flh' ? 'Horn Mouth S2' : 'Driver Cone Sd'})`;
 
-    // Single large 3D polar scene. The standard XYZ box axes are hidden;
-    // the 1 m hemisphere arcs (build3DPolarTraces) are the coordinate
-    // system: radius 1.0 = 1 m from the source, +X = on-axis (0 deg).
-    // Camera starts front-oblique (looking roughly along +X) so the
-    // vertical/horizontal semicircles read clearly; rotate/zoom freely.
     const ann = (x, y, z, text, ax, ay, color, size) => ({
       x, y, z, xref: 'x', yref: 'y', zref: 'z', text,
       ax: ax || 0, ay: ay || 0, showarrow: false, captureevents: false,
@@ -2147,8 +2057,6 @@
       }
     };
 
-    // Zoom/rotate stay enabled: modebar (zoom3d/pan/orbit/reset), mouse-wheel
-    // and pinch zoom via scrollZoom, double-click resets the camera.
     const config = {
       responsive: true,
       displayModeBar: true,
@@ -2157,15 +2065,10 @@
       modeBarButtonsToRemove: ['toImage']
     };
 
-    // Single large plot box driven by the large frequency slider.
     const f = state.polar3dFreq;
     const fLabel = f >= 1000 ? `${(f/1000).toFixed(2)} kHz` : `${Math.round(f)} Hz`;
     document.getElementById('polar3dFreqReadout').textContent = fLabel;
 
-    // On-axis SPL at 1 m for the user's set power, from the same solver as
-    // the SPL plot: the surface is normalized to this level (radius 1.0 =
-    // the 1 m on-axis point = 0 dB reference), at the current enclosure,
-    // driver, spacing (solid angle) and power settings.
     const sim0 = solveSystem(0);
     let refSpl = sim0.spl[sim0.spl.length - 1];
     if (f <= sim0.freqs[0]) refSpl = sim0.spl[0];
@@ -2180,7 +2083,6 @@
     }
     const refEl = document.getElementById('p3dRefSplMeta');
     if (refEl) refEl.textContent = `On-axis @ 1 m: ${refSpl.toFixed(1)} dB @ ${state.power} W · origin = basket mounting plane · colours = absolute SPL @ 1 m`;
-    // Colourbar ends in absolute power level: floor = refSpl - range, peak = refSpl (red, on-axis @1m).
     const cMinEl = document.getElementById('p3dColorMin');
     if (cMinEl) cMinEl.textContent = `${(refSpl - DR).toFixed(1)} dB @ 1 m (tip)`;
     const cMaxEl = document.getElementById('p3dColorMax');
@@ -2243,10 +2145,6 @@
       tris.push([a, c, d]);
     };
 
-    // Winding: ring points run CCW around +x, so (ring-dir, axial) order
-    // gives outward normals on the outer wall, and (axial, ring-dir) gives
-    // bore-facing normals on the inner wall. (Previously reversed, which
-    // made normals point into the material and corrupted signed volume.)
     for (let i = 0; i < rings; i++) {
       const r0 = innerRings[i], r1 = innerRings[i+1];
       for (let j = 0; j < Ncirc; j++) {
@@ -2275,21 +2173,17 @@
         pushQuad(ri[j], ri[jn], ro[jn], ro[j]);
       }
     } else {
-      // Rear mounting flange behind the tube (local x in [-flangeT, 0]):
-      // a rim around an open bore of the throat cross-section, meeting the
-      // tube outer wall at x = 0. (Previously the flange overlapped the
-      // tube length, sealed the bore, and self-intersected.)
-      const flFront = ringPoints(x0, wall + flangeM); // offset ring at x = 0
+      const flFront = ringPoints(x0, wall + flangeM);
       const flBackOuter = flFront.map(p => [-flangeT, p[1], p[2]]);
       const flBackInner = innerRings[0].map(p => [-flangeT, p[1], p[2]]);
       const ri0 = innerRings[0];
       const ro0 = outerRings[0];
       for (let j = 0; j < Ncirc; j++) {
         const jn = (j + 1) % Ncirc;
-        pushQuad(flBackInner[j], ri0[j], ri0[jn], flBackInner[jn]);        // bore through flange
-        pushQuad(flBackInner[j], flBackInner[jn], flBackOuter[jn], flBackOuter[j]); // rear face (-x)
-        pushQuad(flBackOuter[j], flBackOuter[jn], flFront[jn], flFront[j]); // flange rim (outward)
-        pushQuad(ro0[j], flFront[j], flFront[jn], ro0[jn]);                // front face (+x)
+        pushQuad(flBackInner[j], ri0[j], ri0[jn], flBackInner[jn]);
+        pushQuad(flBackInner[j], flBackInner[jn], flBackOuter[jn], flBackOuter[j]);
+        pushQuad(flBackOuter[j], flBackOuter[jn], flFront[jn], flFront[j]);
+        pushQuad(ro0[j], flFront[j], flFront[jn], ro0[jn]);
       }
     }
 
@@ -2435,12 +2329,11 @@
   // ==================== VACS CANVAS RENDERING ====================
   let lastSim = null;
   let hoverX = null, hoverY = null;
-  let powerKnobStart = null, powerKnobDone = false; // gain-knob spin-up animation (Power chart)
+  let powerKnobStart = null, powerKnobDone = false;
 
   function drawVACS() {
     const mode = state.plotMode;
 
-    // Toggle sub-toolbars & 2D vs 3D container visibility
     document.getElementById('contourToolbar').classList.toggle('show', mode === 'contour');
     document.getElementById('polar2dToolbar').classList.toggle('show', mode === 'polar');
     document.getElementById('polar3dToolbar').classList.toggle('show', mode === 'polar3d');
@@ -2495,7 +2388,6 @@
     const fMin = 15, fMax = 20000;
     const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
 
-    // Grid
     ctx.strokeStyle = '#1b232e';
     ctx.lineWidth = 1;
     const fTicks = [20, 30, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
@@ -2509,14 +2401,11 @@
     }
 
     let yMin = 50, yMax = 125, yStep = 10, yUnit = 'dB', primary = smoothArray(freqs, sim.spl, state.smoothOct);
-    let refNormOffset = 0; // subtracted from raw ref dB when Normalize is on
+    let refNormOffset = 0;
     if (mode === 'spl' && state.normalize) {
       const pk = Math.max(...primary);
       primary = primary.map(v => v - pk);
       yMin = -40; yMax = 6; yStep = 6;
-      // Normalize the reference by its own peak too, so overlay/diff/sum
-      // operate in the same normalized domain (previously raw ~85 dB ref
-      // values were plotted on the -40..+6 normalized axis).
       if (state.refCurve) {
         let refPk = -Infinity;
         for (let i = 0; i < freqs.length; i++) {
@@ -2540,8 +2429,6 @@
       yStep = yMax / 5; yUnit = 'm/s'; primary = sim.vel;
     }
 
-    // Diff mode plots the true delta (sim - ref), so scale the axis to the
-    // delta range instead of the absolute SPL range (no hidden +90 offset).
     if (mode === 'spl' && state.traceMath === 'diff' && state.refCurve) {
       let dLo = Infinity, dHi = -Infinity;
       for (let i = 0; i < freqs.length; i++) {
@@ -2600,7 +2487,6 @@
       }
     }
 
-    // Snapshots are absolute SPL traces; they are not plotted on the delta axis.
     if (mode === 'spl' && !(state.traceMath === 'diff' && state.refCurve)) {
       for (const sn of state.snapshots) {
         if (!sn.visible) continue;
@@ -2633,12 +2519,10 @@
       ctx.stroke();
     }
 
-    // In Diff mode the purple delta curve is the trace; the absolute SPL
-    // curve would fall far outside the delta-scaled axis, so it is omitted.
     if (!(mode === 'spl' && state.traceMath === 'diff' && state.refCurve)) {
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.2;
-      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8; // universal neon curve glow
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8;
       ctx.beginPath();
       for (let i = 0; i < freqs.length; i++) {
         const x = xOfF(freqs[i]), y = yOfV(primary[i]);
@@ -2689,16 +2573,6 @@
     }
   }
 
-  // Power-level chart: SPL @ 1 m vs input power for the selected speaker and
-  // enclosure. Linear solver => SPL shifts +10 dB/decade with power while
-  // excursion and port/throat velocity scale as sqrt(P). Shows on-axis SPL
-  // at the 3D-polar slider frequency and the passband (80-200 Hz) level,
-  // with limit markers where excursion reaches Xmax, port velocity reaches
-  // 17 m/s, and the rated thermal power. Inside-graph zones (green max /
-  // red dynamic / black death), voice-coil position and smoke intensity are
-  // all derived live from those Thiele-Small + enclosure limits (Psafe /
-  // Pdeath), so they move with driver, box, tuning and alignment.
-  // Hover reads values at any power.
   function drawPowerPlot(ctx, W, H, pad, pw, ph) {
     const sim = lastSim;
     const d = state.drivers[state.driverIdx];
@@ -2717,23 +2591,12 @@
     const splAtF = interpAt(sim.spl);
     const Pcur = Math.max(0.01, state.power);
     const Pmin = 0.1;
-    // Power axis runs to 30% above the speaker's stated maximum (rated) power.
     const Pmax = Math.max(1.3 * d.pe, Pcur * 1.05, 100);
-    const plotW = pw; // full chart width; data info is the universal DOM panel right of the card
+    const plotW = pw;
     const splPassAt = P => sim.refLvl + 10 * Math.log10(P / Pcur);
     const splFAt = P => splAtF + 10 * Math.log10(P / Pcur);
-    // Limits use PEAK excursion / port velocity over frequency (the binding
-    // constraints for this speaker+enclosure), scaled by sqrt(P/Pcur).
     const Pexc = sim.maxExc > 1e-9 ? Pcur * Math.pow(d.xmax_mm / sim.maxExc, 2) : Infinity;
     const Pvel = sim.maxVel > 1e-9 ? Pcur * Math.pow(17 / sim.maxVel, 2) : Infinity;
-    // Zone thresholds STRICTLY from the active driver's Thiele-Small set as
-    // solved through the current enclosure (sim = solveSystem at the current
-    // driver/box/tuning/alignment/spacing/power): Psafe is the highest power
-    // satisfying ALL of rated thermal Pe, peak excursion <= Xmax, and peak
-    // port/throat velocity <= 17 m/s. Pdeath is where the first binding
-    // mechanical limit is exceeded by 1.5x (excursion/velocity ~ sqrt(P), so
-    // 2.25x power), capped at the 130%-of-rated axis end. Changing driver,
-    // box volume/tuning, alignment or spacing moves every zone accordingly.
     const Psafe = Math.min(d.pe, Pexc, Pvel);
     const Pdeath = Math.min(1.3 * d.pe, 2.25 * Pexc, 2.25 * Pvel);
 
@@ -2750,11 +2613,6 @@
     const xOfP = P => pad.l + (Math.log10(P) - Math.log10(Pmin)) / (Math.log10(Pmax) - Math.log10(Pmin)) * plotW;
     const yOfS = s => pad.t + ph - ((s - yLo) / (yHi - yLo)) * ph;
 
-    // Inside-graph power journey (sketch): animated gradient from blue (low
-    // power, left) to black (death, right), with green = max power levels
-    // (around rated), red = dynamic power (above rated, 11 zone), black =
-    // death (far right, smoke). Outside axis marks/limit lines keep the
-    // current visual style; this gradient/zones are the inside treatment.
     const xGreen0 = xOfP(Math.max(Pmin, 0.5 * Psafe));
     const xGreen1 = xOfP(Math.min(Pmax, Psafe));
     const xRed1 = xOfP(Math.min(Pmax, Pdeath));
@@ -2765,7 +2623,7 @@
     grad.addColorStop(1, 'rgba(0,0,0,0.80)');
     ctx.fillStyle = grad;
     ctx.fillRect(pad.l, pad.t, plotW, ph);
-    { // animated sweep highlight travelling left -> right (blue pulse)
+    {
       const sweepC = pad.l + ((performance.now() / 1000 * 0.10) % 1) * (plotW + 240) - 120;
       const sg = ctx.createLinearGradient(sweepC - 110, 0, sweepC + 110, 0);
       sg.addColorStop(0, 'rgba(125,211,252,0)');
@@ -2779,7 +2637,6 @@
     if (xRight > xRed1) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(xRed1, pad.t, xRight - xRed1, ph); }
 
     ctx.font = '10px ui-monospace, monospace';
-    // X grid: decade ticks on log power axis
     ctx.textAlign = 'center';
     for (const P of [0.1, 1, 10, 100, 1000, 10000, 100000]) {
       if (P < Pmin || P > Pmax) continue;
@@ -2789,7 +2646,6 @@
       ctx.fillStyle = '#8b949e';
       ctx.fillText(P >= 1000 ? (P / 1000) + 'k' : String(P), x, pad.t + ph + 16);
     }
-    // End tick at 130% of rated power (axis maximum)
     {
       const xEnd = pad.l + plotW;
       ctx.strokeStyle = '#1b232e';
@@ -2803,7 +2659,6 @@
     ctx.fillText('PLEASE TURN UP YOUR SYSTEM', pad.l + plotW / 2, pad.t + ph + 31);
     ctx.shadowBlur = 0;
     ctx.font = '10px ui-monospace, monospace';
-    // Y grid
     ctx.textAlign = 'right';
     for (let s = yLo; s <= yHi + 1e-9; s += yStep) {
       const y = yOfS(s);
@@ -2818,27 +2673,21 @@
     ctx.fillText('SPL @ 1 m (dB)', 0, 0);
     ctx.restore();
 
-    // (Excursion shading superseded by the calculated green/red/black zones
-    // above: green ends at Psafe, which already includes the excursion limit.)
-
-    // Limit lines
     const vLine = (P, color, dash, label) => {
       if (!isFinite(P) || P < Pmin || P > Pmax) return;
       const x = xOfP(P);
       ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash(dash);
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
       ctx.setLineDash([]);
-      // Label rotated along the line (avoids neighbouring limit labels colliding)
       ctx.save();
       ctx.translate(x - 5, pad.t + ph - 12); ctx.rotate(-Math.PI / 2);
       ctx.textAlign = 'left'; ctx.fillStyle = color; ctx.font = '10px ui-monospace, monospace';
       ctx.fillText(label, 0, 0);
       ctx.restore();
     };
-    // Curves
     const drawCurve = (fn, color, width, dash) => {
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
-      ctx.shadowColor = color; ctx.shadowBlur = 10; // aggressive neon glow
+      ctx.shadowColor = color; ctx.shadowBlur = 10;
       ctx.beginPath();
       const NP = 140;
       for (let i = 0; i <= NP; i++) {
@@ -2851,12 +2700,10 @@
     drawCurve(splPassAt, '#38bdf8', 3, [7, 4]);
     drawCurve(splFAt, '#f59e0b', 3.5, []);
 
-    // Limit lines drawn over the curves so their labels stay readable
     vLine(Pexc, '#ef4444', [], `Xmax limit ${Pexc >= 1000 ? (Pexc/1000).toFixed(1) + 'k' : Pexc.toFixed(1)} W`);
     vLine(Pvel, '#f59e0b', [5, 4], `17 m/s limit ${Pvel >= 1000 ? (Pvel/1000).toFixed(1) + 'k' : Pvel.toFixed(1)} W`);
     vLine(d.pe, '#22c55e', [], `Rated ${d.pe} W`);
 
-    // Current setting marker
     if (Pcur >= Pmin && Pcur <= Pmax) {
       const xc = xOfP(Pcur);
       ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
@@ -2868,9 +2715,6 @@
       }
     }
 
-    // Animated inside-graph treatment (sketch): zone labels, travelling
-    // waveform rows coloured by zone, spinning voice coil with flashing 11
-    // in the red dynamic zone, and black/grey smoke rising from the death end.
     {
       const now = performance.now() / 1000;
       const zoneLabel = (x, text, color) => {
@@ -2884,10 +2728,6 @@
       if (xRed1 > xGreen1) zoneLabel((xGreen1 + xRed1) / 2, 'DYNAMIC', '#f87171');
       if (xRight > xRed1) zoneLabel((xRed1 + xRight) / 2, 'DEATH', '#e2e8f0');
 
-      // Waveform rows (voice-coil excursion traces), amplitude grows with power,
-      // colour follows the zone each segment is in. Outside the plot (left
-      // margin) they are plain standard grey lines; on crossing into the
-      // graph they ignite into glowing zone-coloured Matrix streams.
       for (let row = 0; row < 3; row++) {
         const amp = 5 + row * 4;
         const y0 = pad.t + ph * (0.74 + row * 0.06);
@@ -2906,8 +2746,6 @@
         }
       }
 
-      // Spinning voice coil centred in the red dynamic zone (geometric mean
-      // of Psafe..Pdeath for this driver/enclosure), flashing 11 above it.
       {
         const jig = Math.sin(now * 7) * (Pcur >= Psafe ? 3 : 1.5);
         const cxC = Math.min(xOfP(Math.sqrt(Math.max(Psafe, 1) * Math.max(Pdeath, Psafe * 1.01))), pad.l + plotW - 48) + jig;
@@ -2924,11 +2762,9 @@
         ctx.strokeRect(cxC - 34, cyC - 15, 68, 30);
         ctx.beginPath(); ctx.ellipse(cxC + 34, cyC, 8, 15, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#111827'; ctx.fill(); ctx.stroke();
-        // orbiting highlight on the end cap (spin cue)
         const oa = now * 3.2;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(cxC + 34 + Math.cos(oa) * 6, cyC + Math.sin(oa) * 13, 3, 0, Math.PI * 2); ctx.fill();
-        // flashing 11 above the coil
         ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(now * 3.2));
         ctx.fillStyle = '#ef4444'; ctx.font = '800 20px ui-monospace, monospace';
         ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12;
@@ -2939,8 +2775,6 @@
         ctx.fillText('VOICE COIL', cxC, cyC + 27);
       }
 
-      // Black/grey smoke rising from the death zone (right edge); thicker
-      // the further the set power is pushed into/over the peak.
       {
         const smokeI = Pcur >= Pdeath ? 1 : Pcur >= Psafe ? 0.75 : 0.35;
         ctx.save();
@@ -2961,93 +2795,8 @@
       }
     }
 
-    // (Canvas-internal data panel removed: data info + gain knob now live in
-    // the universal DOM panel to the right of the chart card — see renderInfoPanel.)
-    if (false) {
-      const panelX = pad.l + plotW + 14;
-      const panelW = pw - plotW - 14;
-      const panelY = pad.t, panelH = ph;
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(panelX, panelY, panelW, panelH);
-      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
-      ctx.strokeRect(panelX, panelY, panelW, panelH);
-      const cxP = panelX + panelW / 2;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f87171'; ctx.font = '700 14px ui-monospace, monospace';
-      ctx.fillText('DATA INFO', cxP, panelY + 22);
-
-      // Gain knob: dial 0..11 (11 bold red at max, +135 deg), pointer spins
-      // two full turns + sweep and settles on 11 when this mode is entered.
-      const knobR = Math.max(28, Math.min(46, panelW * 0.30));
-      const kx = cxP, ky = panelY + 36 + knobR + 14;
-      for (let v = 0; v <= 11; v++) {
-        const phi = (-135 + v * (270 / 11)) * Math.PI / 180;
-        const dx = Math.sin(phi), dy = -Math.cos(phi);
-        const is11 = v === 11;
-        ctx.strokeStyle = is11 ? '#ef4444' : '#64748b';
-        ctx.lineWidth = is11 ? 3 : 1.5;
-        ctx.beginPath();
-        ctx.moveTo(kx + dx * knobR * 0.88, ky + dy * knobR * 0.88);
-        ctx.lineTo(kx + dx * knobR, ky + dy * knobR);
-        ctx.stroke();
-        ctx.fillStyle = is11 ? '#ef4444' : '#94a3b8';
-        ctx.font = is11 ? '700 15px ui-monospace, monospace' : '9px ui-monospace, monospace';
-        ctx.fillText(String(v), kx + dx * (knobR + 13), ky + dy * (knobR + 13) + 3);
-      }
-      const kg = ctx.createRadialGradient(kx - knobR * 0.35, ky - knobR * 0.35, knobR * 0.1, kx, ky, knobR);
-      kg.addColorStop(0, '#cbd5e1'); kg.addColorStop(0.55, '#64748b'); kg.addColorStop(1, '#1f2937');
-      ctx.fillStyle = kg;
-      ctx.beginPath(); ctx.arc(kx, ky, knobR * 0.84, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
-      let prog = 1;
-      if (powerKnobStart !== null && !powerKnobDone) prog = Math.min(1, (performance.now() - powerKnobStart) / 2800);
-      const ease = 1 - Math.pow(1 - prog, 3);
-      const phiDeg = -135 + 990 * ease; // two full spins + sweep to max
-      const phi = phiDeg * Math.PI / 180;
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(kx, ky);
-      ctx.lineTo(kx + Math.sin(phi) * knobR * 0.72, ky - Math.cos(phi) * knobR * 0.72);
-      ctx.stroke(); ctx.lineCap = 'butt';
-      ctx.fillStyle = '#e6edf3';
-      ctx.beginPath(); ctx.arc(kx, ky, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f87171'; ctx.font = '700 11px ui-monospace, monospace';
-      ctx.fillText('GAIN · 110% → 11', cxP, ky + knobR + 30);
-
-      const fmtW = P => !isFinite(P) ? '—' : (P >= 1000 ? (P / 1000).toFixed(2) + ' kW' : Math.round(P) + ' W');
-      const rows = [
-        ['Driver', `${d.brand} ${d.model}`.slice(0, 22)],
-        ['Rated (Pe)', `${d.pe} W`],
-        ['Set power', `${Pcur} W (${Math.round(Pcur / d.pe * 100)}%)`],
-        ['SPL @ ' + fSelLabel, `${splFAt(Pcur).toFixed(1)} dB`],
-        ['Passband', `${splPassAt(Pcur).toFixed(1)} dB`],
-        ['Peak excursion', `${fmt(lenToDisp(sim.maxExc))} ${uLen()} (${(sim.maxExc / d.xmax_mm * 100).toFixed(0)}%)`],
-        ['Peak port vel', `${sim.maxVel.toFixed(1)} m/s`],
-        ['Xmax limit', fmtW(Pexc)],
-        ['17 m/s limit', fmtW(Pvel)],
-        ['130% max', fmtW(Pmax)]
-      ];
-      let ry = ky + knobR + 48;
-      ctx.font = '10px ui-monospace, monospace';
-      for (const [lab, val] of rows) {
-        ctx.textAlign = 'left'; ctx.fillStyle = '#8b949e';
-        ctx.fillText(lab, panelX + 10, ry);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#e6edf3';
-        ctx.fillText(val, panelX + panelW - 10, ry);
-        ry += 15;
-      }
-      const over = Pcur > Pexc || Pcur > Pvel;
-      const overRated = Pcur > d.pe;
-      ctx.fillStyle = over ? '#7f1d1d' : overRated ? '#92400e' : '#14532d';
-      ctx.fillRect(panelX + 8, panelY + panelH - 34, panelW - 16, 24);
-      ctx.fillStyle = '#ffffff'; ctx.font = '700 13px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(over ? 'OVER LIMIT' : overRated ? 'OVER RATED' : 'SAFE', cxP, panelY + panelH - 17);
-    }
-
-    // Title + legend (top-left, where the low-power ends of the curves leave room)
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff'; ctx.font = '700 15px ui-monospace, monospace';
+    ctx.fillStyle = '#ffffff';
     ctx.font = '700 13px ui-monospace, monospace';
     ctx.fillText('Power Levels vs Input Power', pad.l + 8, pad.t + 18);
     ctx.fillStyle = '#ef4444'; ctx.fillRect(pad.l + 8, pad.t + 24, 64, 3);
@@ -3059,7 +2808,6 @@
     ctx.fillStyle = '#8b949e'; ctx.font = '10px ui-monospace, monospace';
     ctx.fillText('White marker = current setting', pad.l + 8, pad.t + 74);
 
-    // Hover readout at cursor power
     if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + plotW && hoverY >= pad.t && hoverY <= pad.t + ph) {
       const P = Math.pow(10, Math.log10(Pmin) + ((hoverX - pad.l) / plotW) * (Math.log10(Pmax) - Math.log10(Pmin)));
       const xc = xOfP(P);
@@ -3105,8 +2853,6 @@
     ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
     ctx.fillRect(xOf(sX0), pad.t, xOf(sX1) - xOf(sX0), ph);
 
-    // ---- Coordinate system: X = axial distance from throat, Y = height
-    // from the centreline (+-H(x)/2), both in the current display units.
     const niceStep = (rangeDisp, intervals) => {
       const raw = Math.max(1e-9, rangeDisp / intervals);
       const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -3116,7 +2862,6 @@
     const tickStr = v => parseFloat(v.toFixed(2)).toString();
     ctx.font = '10px ui-monospace, monospace';
 
-    // X axis ticks + vertical gridlines
     const xStepDisp = niceStep(lenToDisp(L), 5);
     const xMaxDisp = lenToDisp(L);
     ctx.textAlign = 'center';
@@ -3131,7 +2876,6 @@
     ctx.fillStyle = '#8b949e';
     ctx.fillText(`Axial distance x from throat (${uLen()})`, pad.l + pw / 2, pad.t + ph + 31);
 
-    // Y axis ticks + horizontal gridlines (symmetric about centreline)
     const halfMaxDisp = lenToDisp(maxH * 0.5);
     const yStepDisp = niceStep(halfMaxDisp, 4);
     ctx.textAlign = 'right';
@@ -3146,19 +2890,16 @@
         ctx.fillText(sgn < 0 ? '-' + tickStr(tickDisp) : tickStr(tickDisp), pad.l - 8, y + 3);
       }
     }
-    // Rotated Y axis title
     ctx.save();
     ctx.translate(15, yMid); ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center'; ctx.fillStyle = '#8b949e';
     ctx.fillText(`Height from centreline ±H/2 (${uLen()})`, 0, 0);
     ctx.restore();
 
-    // Centreline (zero height)
     ctx.strokeStyle = '#30363d'; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(pad.l, yMid); ctx.lineTo(pad.l + pw, yMid); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Flare profile (upper/lower walls)
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
     ctx.beginPath();
     for (let i = 0; i <= N; i++) {
@@ -3173,7 +2914,6 @@
     }
     ctx.stroke();
 
-    // Endpoint labels
     ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = '#7dd3fc';
     ctx.textAlign = 'left';
     ctx.fillText('Throat', xOf(0) + 6, yMid - hs[0] * 0.5 * scaleY - 8);
@@ -3185,7 +2925,6 @@
     ctx.fillStyle = '#f59e0b';
     ctx.fillText(`STL Throat Slice: ${fmt(lenToDisp(sX0))} → ${fmt(lenToDisp(sX1))} ${uLen()}`, pad.l + 8, pad.t + 34);
 
-    // Hover crosshair: axial position, local height H(x) and area S(x)
     if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
       const xm = ((hoverX - pad.l) / pw) * L;
       let idx = 0, best = 1e18;
@@ -3209,7 +2948,6 @@
     }
   }
 
-  // Color-Matched Symmetric -90° to +90° 2D Directivity Contour with Isobars & Colorbar
   function drawContourPlot(ctx, W, H) {
     const pad = { l: 54, r: 64, t: 26, b: 36 };
     const pw = W - pad.l - pad.r;
@@ -3222,7 +2960,6 @@
     const freqs = onAxis.freqs;
     const cols = freqs.length;
 
-    // Symmetric angles -90 to +90 in 10 deg steps
     const symAngles = [-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90];
     const rows = symAngles.length;
     const cellW = pw / cols;
@@ -3242,7 +2979,6 @@
       relGrid.push(rowArr);
     }
 
-    // Isobar Contour Lines (-3, -6, -12 dB)
     const drawIsobar = (thresh, color, dash) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.4;
@@ -3251,7 +2987,6 @@
         ctx.beginPath();
         let started = false;
         for (let c = 0; c < cols; c++) {
-          // Find angle where rel drops below thresh
           let crossDeg = 90;
           for (let ai = 1; ai < absAngles.length; ai++) {
             const v0 = simsByAbs[absAngles[ai-1]].spl[c] - onAxis.spl[c];
@@ -3274,14 +3009,12 @@
     if (state.iso6) drawIsobar(-6, 'rgba(15,23,42,0.9)', [4, 3]);
     if (state.iso12) drawIsobar(-12, 'rgba(255,255,255,0.55)', [2, 3]);
 
-    // Y-axis Angle Ticks (-90 to +90)
     ctx.fillStyle = '#8b949e'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right';
     for (const ang of [-90, -60, -30, 0, 30, 60, 90]) {
       const y = pad.t + ((ang + 90) / 180) * ph;
       ctx.fillText(`${ang > 0 ? '+' : ''}${ang}°`, pad.l - 6, y + 3);
     }
 
-    // X-axis Log-Frequency Ticks
     const fMin = 15, fMax = 20000;
     const xOfF = f => pad.l + (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin)) * pw;
     ctx.textAlign = 'center';
@@ -3293,7 +3026,6 @@
       ctx.fillText(ft >= 1000 ? (ft/1000)+'k' : String(ft), x, pad.t + ph + 16);
     }
 
-    // Calibrated Vertical Colorbar Legend on Right (0 dB top -> -24 dB bottom)
     const cbX = pad.l + pw + 14, cbW = 14;
     for (let py = 0; py < ph; py++) {
       const t = 1 - py / ph;
@@ -3311,7 +3043,6 @@
     ctx.fillStyle = '#e6edf3'; ctx.textAlign = 'left';
     ctx.fillText('2D Directivity Contour (-90° to +90°, Normalized to 0° On-Axis)', pad.l, pad.t - 8);
 
-    // Live Cursor Readout
     if (hoverX !== null && hoverY !== null && hoverX >= pad.l && hoverX <= pad.l + pw && hoverY >= pad.t && hoverY <= pad.t + ph) {
       const cIdx = Math.min(cols - 1, Math.max(0, Math.floor((hoverX - pad.l) / cellW)));
       const rIdx = Math.min(rows - 1, Math.max(0, Math.floor((hoverY - pad.t) / cellH)));
@@ -3329,11 +3060,9 @@
     }
   }
 
-  // Color-Matched 2D Polar Directivity (Blue -> Green -> Yellow -> Red) with Beamwidth Readout
   function drawPolarPlot(ctx, W, H) {
     const cx = W / 2 + 20, cy = H / 2 + 8, R = Math.min(W, H) * 0.39;
 
-    // Polar rings (0, -6, -12, -18, -24 dB)
     ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1;
     ctx.font = '10px ui-monospace, monospace';
     for (let db = 0; db <= 24; db += 6) {
@@ -3345,7 +3074,6 @@
       }
     }
 
-    // Radial spokes & perimeter degree labels
     for (let a = 0; a < 360; a += 30) {
       const rad = (a - 90) * Math.PI / 180;
       ctx.strokeStyle = '#1f2937';
@@ -3370,7 +3098,6 @@
       const ref0 = onAxis.spl[fIdx];
       const color = POLAR_2D_COLORS[idx];
 
-      // Compute -6 dB beamwidth
       let bwHalf = 90;
       for (let a = 5; a <= 90; a += 5) {
         const rel = simsByAbsAngle[a].spl[fIdx] - ref0;
@@ -3383,7 +3110,7 @@
       angleSteps.forEach((deg, k) => {
         const rel = Math.max(-24, Math.min(0, simsByAbsAngle[Math.abs(deg)].spl[fIdx] - ref0));
         const r = R * (1 + rel / 24);
-        const rad = (deg - 90) * Math.PI / 180; // 0 deg points UP
+        const rad = (deg - 90) * Math.PI / 180;
         const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
         if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
@@ -3591,9 +3318,6 @@
     document.getElementById('grpSlotH').style.display = (t !== 'sealed' && isSlot) ? 'grid' : 'none';
   }
 
-  // Universal data-info panel + gain knob (shown beside the chart card in
-  // every visualizer mode). The knob spins two full turns + sweep and
-  // settles on the bold red 11 whenever the mode/tab changes to the visualizer.
   let knobTicksBuilt = false;
   let knobSpinRunning = false;
   function initGainKnob() {
@@ -3910,7 +3634,7 @@
       b.classList.toggle('active', b.dataset.mode === mode);
     });
     drawVACS();
-    spinGainKnob(); // universal gain-knob spin-up to 11 on every mode change
+    spinGainKnob();
     if (mode === 'power') ensurePowerAnimation();
   }
 
@@ -3955,12 +3679,10 @@
   });
   document.getElementById('btnJump3DPolar').addEventListener('click', () => setPlotMode('polar3d'));
 
-  // 2D Contour Isobars
   ['iso3', 'iso6', 'iso12'].forEach(id => {
     document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; drawVACS(); });
   });
 
-  // 2D Polar Custom Frequencies
   [0, 1, 2, 3].forEach(idx => {
     document.getElementById('pFreq' + idx).addEventListener('input', e => {
       state.polarFreqs[idx] = Math.max(20, Math.min(20000, parseFloat(e.target.value) || 1000));
@@ -3968,8 +3690,6 @@
     });
   });
 
-  // 3D Polar Directivity Controls (single large plot box; frequency via the
-  // large slider bar in the plot box, arc overlay + range in the sub-toolbar)
   document.getElementById('polar3dDR').addEventListener('change', e => {
     state.polar3dDR = parseInt(e.target.value, 10);
     render3DPolarDirectivity();
@@ -4218,10 +3938,6 @@
     toast(`Added ${drv.brand} ${drv.model} to database.`);
   });
 
-  // Auto-load a sibling drivers.csv when served over http(s) / in-app preview.
-  // Skipped on plain file:// pages, where browsers block fetch() of local
-  // files (net::ERR_FAILED / CORS) — built-in defaults are used instead, and
-  // a CSV can still be loaded via the "Import drivers.csv" file picker.
   if (location.protocol !== 'file:') {
     fetch('drivers.csv').then(r => r.ok ? r.text() : null).then(txt => {
       if (!txt) return;
